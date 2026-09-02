@@ -26,7 +26,18 @@ una `location = /websockify`, cosi' l'URL semplice funziona senza parametri da r
 Tolti anche i `>/dev/null 2>&1` da x11vnc e websockify: avevo silenziato i loro errori,
 contro la regola degli errori espliciti di CLAUDE.md. Ora i log mostrano l'avvio del VNC,
 ed e' cosi' che si e' potuto escludere subito che il server fosse morto.
-**Prossimo passo:** invariato. Serve `app-state.json` per S0b.
+**Conseguenza non prevista:** con la GUI raggiungibile, la procedura di §S0.4 del piano non
+serve piu'. Non occorre installare llm_wiki sul PC, esportare `app-state.json` e caricarlo
+in base64: il progetto si configura direttamente dentro il VNC. La catena
+embedding → S1 → app-state.json → S0b si accorcia a embedding → configurazione → S0b.
+Cambia anche una priorita': il volume su `/data` non e' piu' un dettaglio rinviabile, perche'
+la configurazione fatta nel VNC ci finisce sopra e senza volume sparisce al primo redeploy.
+
+**Prossimo passo, in quest'ordine:**
+1. L'utente crea il volume su `/data` dalla dashboard Railway — prima di configurare.
+2. Si chiude la scelta dell'endpoint di embedding: preparare il confronto con prezzi e fonti.
+3. L'utente configura progetto, modello ed embedding dentro il VNC.
+4. Si lancia `deploy/llmwiki/acceptance_test.sh <project_id>` e si chiude S0 con GO o NO-GO.
 
 ## 2026-09-02 — sessione #1
 **Fatto:** letti `CLAUDE.md`, `docs/M0_PIANO_TECNICO.md` e `Ingresso/prompt_v3_agente_social.md`.
