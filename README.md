@@ -33,4 +33,4 @@ LLM_WIKI_BASE_URL=https://<dominio> LLM_WIKI_API_TOKEN=<token> \
 
 Budget totale 40-60 €/mese, token inclusi. Railway Hobby: 5 $/mese con 5 $ di credito
 incluso, memoria a ~10 $/GB-mese. Postgres ~3 $/mese. Quanto costa llm_wiki e' la
-domanda aperta del task S0: se si stabilizza sopra 2 GB non e' sostenibile.
+domanda aperta del task S0: la si misura, non la si decide in anticipo.
