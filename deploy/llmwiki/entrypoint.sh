@@ -4,45 +4,47 @@ set -euo pipefail
 STATE_DIR="$XDG_DATA_HOME/com.llmwiki.app"
 mkdir -p "$STATE_DIR" /data/progetto
 
-# Semina la configurazione al primo avvio: creare il progetto passa solo dalla GUI,
-# e su Railway la GUI non c'e'. Il file arriva gia' fatto dal PC (vedi piano S0.4).
+# Seed the configuration on first boot: creating a project is a GUI-only flow, and
+# there is no GUI on Railway. The file arrives ready-made from the laptop (plan S0.4).
 if [ ! -f "$STATE_DIR/app-state.json" ] && [ -n "${LLM_WIKI_STATE_B64:-}" ]; then
-  echo "[entrypoint] semino app-state.json da LLM_WIKI_STATE_B64"
+  echo "[entrypoint] seeding app-state.json from LLM_WIKI_STATE_B64"
   echo "$LLM_WIKI_STATE_B64" | base64 -d > "$STATE_DIR/app-state.json"
 elif [ -f "$STATE_DIR/app-state.json" ]; then
-  echo "[entrypoint] app-state.json gia' presente sul volume, non lo tocco"
+  echo "[entrypoint] app-state.json already on the volume, leaving it alone"
 else
-  echo "[entrypoint] ATTENZIONE: nessuno stato. L'app parte non configurata (modalita' S0a)."
+  echo "[entrypoint] WARNING: no state. App starts unconfigured (S0a mode)."
 fi
 
-# Railway espone un solo indirizzo pubblico: nginx smista verso le due porte interne.
+# Railway exposes a single public address, so nginx fans it out to both internal ports.
 envsubst '$PORT' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
 nginx
-echo "[entrypoint] nginx in ascolto sulla porta ${PORT}"
+echo "[entrypoint] nginx listening on port ${PORT}"
 
 export DISPLAY=:99
 Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
 
-# Attesa attiva invece di 'sleep 2': se Xvfb non e' pronto l'app muore all'avvio
-# e il fallimento sembra un problema di WebKitGTK invece che di sincronizzazione.
+# Poll instead of 'sleep 2': if Xvfb is not ready the app dies at startup and the
+# failure looks like a WebKitGTK problem rather than a race. In the one task whose
+# whole purpose is diagnosis, that would send us after the wrong culprit.
 for i in $(seq 1 30); do
   if xdpyinfo -display :99 >/dev/null 2>&1; then
-    echo "[entrypoint] Xvfb pronto dopo ${i}s"
+    echo "[entrypoint] Xvfb ready after ${i}s"
     break
   fi
   sleep 1
   if [ "$i" -eq 30 ]; then
-    echo "[entrypoint] ERRORE: Xvfb non risponde dopo 30s"
+    echo "[entrypoint] ERROR: Xvfb not responding after 30s"
     exit 1
   fi
 done
 
-# Campiona la memoria: e' il numero che decide se llm_wiki e' sostenibile a 10 $/GB-mese.
+# Sample memory: this is the number that tells us whether llm_wiki is affordable
+# at ~$10 per GB-month. No threshold is set in advance, we just measure.
 (
   while true; do
     sleep 30
     rss_kb=$(ps -eo rss= 2>/dev/null | awk '{s+=$1} END {print s+0}')
-    echo "[memoria] totale container: $(( rss_kb / 1024 )) MB"
+    echo "[memory] container total: $(( rss_kb / 1024 )) MB"
   done
 ) &
 

@@ -1,36 +1,64 @@
-# redazione
+# newsroom
 
-Sistema multi-agente per la presenza social di tre account della stessa nicchia
-(promotion di pugilato, palestra territoriale, atleta PRO) su Instagram, Facebook e TikTok.
+A multi-agent system that runs the social presence of three linked accounts in the same
+niche — a boxing promotion, a neighbourhood gym, and a pro athlete — across Instagram,
+Facebook and TikTok.
 
-Il pugilato e' la prima istanza, non il prodotto: la nicchia vive in `config/`, mai nel codice.
+Boxing is the first instance, not the product. The niche lives in `config/`, never in
+the code: moving to another niche means editing configuration files and repopulating the
+wiki, with zero lines of code touched.
 
-- **Cosa costruire:** [docs/M0_PIANO_TECNICO.md](docs/M0_PIANO_TECNICO.md)
-- **Come lavorare:** [CLAUDE.md](CLAUDE.md)
-- **A che punto siamo:** [STATUS.md](STATUS.md) · [LOG.md](LOG.md)
+**Publishing can be bought; knowledge has to be built.** Plenty of tools schedule posts.
+None of them knows who our athlete is fighting on October 12th, how the gym's voice
+differs from the promotion's, or that dawn training reels outperform statements. That
+knowledge is the only real asset here, and it is what this repository builds first.
 
-## Stato
+- **What to build:** [docs/M0_PIANO_TECNICO.md](docs/M0_PIANO_TECNICO.md) (Italian)
+- **How to work on it:** [CLAUDE.md](CLAUDE.md) (Italian)
+- **Where we are:** [STATUS.md](STATUS.md) · [LOG.md](LOG.md)
 
-Modulo 0 — knowledge base. Task in corso: **S0**, verificare se `llm_wiki` regge su Railway.
-Nessun agente esiste ancora: la knowledge base viene prima.
+## Status
 
-## Avvio
+Module 0 — the knowledge base. Current task: **S0**, finding out whether `llm_wiki` can
+run on Railway. No agent exists yet: the knowledge base has to be populated and queryable
+before the first one is written.
 
-Non c'e' ancora codice Python da avviare. L'unica cosa deployabile e'
-[deploy/llmwiki/](deploy/llmwiki/): immagine Docker che fa girare llm_wiki su Railway
-dietro uno schermo virtuale.
+## Running it
+
+There is no Python code to run yet. The only deployable piece is
+[deploy/llmwiki/](deploy/llmwiki/): a Docker image that runs
+[nashsu/llm_wiki](https://github.com/nashsu/llm_wiki) behind a virtual screen. The image
+downloads the upstream prebuilt `.deb`; it does not build or fork their source.
 
 ```bash
-cp .env.example .env      # poi riempi i valori: .env non e' versionato
-railway up --service llmwiki   # dalla cartella deploy/llmwiki/
+cp .env.example .env      # then fill in the values: .env is never committed
 
-# test di accettazione, dal tuo PC contro il dominio Railway
-LLM_WIKI_BASE_URL=https://<dominio> LLM_WIKI_API_TOKEN=<token> \
-  ./deploy/llmwiki/test_accettazione.sh [project_id]
+cd deploy/llmwiki && railway up     # deploys this directory, no GitHub needed
+
+# acceptance test, from your laptop against the Railway domain
+LLM_WIKI_BASE_URL=https://<domain> LLM_WIKI_API_TOKEN=<token> \
+  ./deploy/llmwiki/acceptance_test.sh [project_id]
 ```
 
-## Costi previsti
+## Layout
 
-Budget totale 40-60 €/mese, token inclusi. Railway Hobby: 5 $/mese con 5 $ di credito
-incluso, memoria a ~10 $/GB-mese. Postgres ~3 $/mese. Quanto costa llm_wiki e' la
-domanda aperta del task S0: la si misura, non la si decide in anticipo.
+| Path | What lives there |
+|---|---|
+| `config/` | The niche: brands, voice, competitors, agent cadences and spend caps |
+| `migrations/` | Numbered `.sql` files, applied by a ~30-line runner. No ORM, no framework |
+| `kb/` | The only layer that talks to Postgres and to the wiki |
+| `collectors/` | Deterministic jobs, no LLM: post metrics and competitor snapshots |
+| `storage/` | Google Drive (archive) and Cloudflare R2 (publishable files) |
+| `deploy/` | Service definitions, one directory per Railway service |
+
+## Cost
+
+Total budget €40-60/month including tokens. Railway Hobby is $5/month with $5 of usage
+credit included, memory billed at roughly $10 per GB-month. Postgres runs around
+$3/month. What llm_wiki costs is the open question task S0 answers — by measuring it,
+not by guessing in advance.
+
+## Language conventions
+
+Repository name, code, identifiers, comments and this README are in English.
+Working documents — the technical plan, `CLAUDE.md`, `STATUS.md`, `LOG.md` — are in Italian.

@@ -35,9 +35,9 @@ nessun servizio attivo, nessun database.
   criterio 4 di §10 (ricerca in italiano) non e' soddisfacibile. Da riprendere solo in caso di NO-GO.
 
 ## Decisioni prese in questa sessione
-- Repository chiamato **`redazione`** e non `boxing-agents`: il nome del piano cabla la
+- Repository chiamato **`newsroom`** e non `boxing-agents`: il nome del piano cabla la
   nicchia nel progetto, mentre il piano stesso dice che il pugilato e' la prima istanza,
-  non il prodotto. "Redazione" descrive cosa fa il sistema — curare, scrivere, approvare,
+  non il prodotto. "Newsroom" descrive cosa fa il sistema — curare, scrivere, approvare,
   pubblicare — e regge se domani la nicchia cambia.
 - **S0 spezzato in S0a e S0b.** Il piano lo dava come primo task, ma dipende da
   `app-state.json`, che esce da S1, a sua volta bloccato dalla scelta dell'embedding. S0a
@@ -50,3 +50,11 @@ nessun servizio attivo, nessun database.
   altrimenti il container muore all'avvio senza un errore comprensibile.
 - Due scostamenti dal Dockerfile/entrypoint di §S0.1-S0.2, entrambi al servizio del test:
   attesa attiva su Xvfb al posto di `sleep 2`, e un campionamento della memoria ogni 30s.
+- **Lingua, regola dell'utente:** tutto il codice in inglese — nome del repository,
+  identificatori, commenti, `README.md`, descrizione su GitHub. In italiano restano solo
+  i documenti di lavoro. `CLAUDE.md` §2 diceva l'opposto ("commenti in italiano") ed e'
+  stato corretto: una regola contraddittoria avrebbe sviato ogni sessione futura.
+- **Railway: si usa un project token**, non un account token (§3 di `CLAUDE.md`, minimo
+  privilegio). Vive in `.env`, mai in chat, mai in git.
+- **Per S0a non serve GitHub:** `railway up` carica la cartella locale. Il collegamento
+  a GitHub si fa dopo, quando il redeploy automatico varra' piu' dell'attrito.

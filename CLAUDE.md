@@ -19,7 +19,8 @@ Quando due priorità sono in conflitto, vince quella con il numero più basso. *
 ## 2. Come si scrive il codice
 
 - **Funzioni corte, un compito ciascuna.** Se serve una congiunzione per descrivere cosa fa, va spezzata.
-- **Nomi espliciti.** `competitor_snapshot_daily`, non `csd`. Nomi in inglese, commenti in italiano.
+- **Nomi espliciti.** `competitor_snapshot_daily`, non `csd`.
+- **Tutto il codice è in inglese.** Nome del repository, identificatori, nomi dei file, commenti, `README.md` e descrizione su GitHub. In italiano restano solo i documenti di lavoro: il piano tecnico, questo file, `STATUS.md` e `LOG.md`.
 - **Commenti solo per il *perché*.** Il *cosa* lo dice il codice. Un commento che ripete la riga sotto va cancellato.
 - **Type hints ovunque.** Su firme di funzione e strutture dati.
 - **Niente astrazioni premature.** Nessuna classe base, nessun sistema di plugin, nessuna factory finché non ci sono almeno tre casi reali. Il codice duplicato due volte è accettabile; alla terza si astrae.
