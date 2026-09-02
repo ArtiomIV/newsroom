@@ -10,6 +10,9 @@ BASE="${LLM_WIKI_BASE_URL:?LLM_WIKI_BASE_URL is required}"
 TOKEN="${LLM_WIKI_API_TOKEN:-}"
 PROJECT_ID="${1:-}"
 AUTH=(-H "Authorization: Bearer $TOKEN")
+# Discovered on the first deploy (2026-09-02): the read API lives under /api/v1,
+# while /health is also served at the root. The plan did not mention the prefix.
+API="$BASE/api/v1"
 
 echo "== 1/3  does the app answer? =="
 code=$(curl -s -o /tmp/s0_health.txt -w '%{http_code}' --max-time 20 "$BASE/health")
@@ -37,7 +40,7 @@ echo
 echo "== 3/3  did the page appear? (up to 180s) =="
 for i in $(seq 1 18); do
   sleep 10
-  if curl -s "$BASE/projects/$PROJECT_ID/files" "${AUTH[@]}" | grep -q "$MARKER"; then
+  if curl -s "$API/projects/$PROJECT_ID/files" "${AUTH[@]}" | grep -q "$MARKER"; then
     echo "  Appeared after $(( i * 10 ))s."
     echo "  RESULT: GO. Ingest runs inside the virtual window."
     exit 0

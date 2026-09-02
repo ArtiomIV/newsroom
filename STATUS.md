@@ -1,24 +1,23 @@
 # STATUS — aggiornato 2026-09-02, sessione #1
 
 ## Dove siamo
-Il repository esiste: `redazione`, inizializzato con la struttura di §6 del piano, primo
-commit fatto. Il piano tecnico e' stato spostato in `docs/`. Sono scritti e versionati i
-file di deploy di llm_wiki (Dockerfile, entrypoint, nginx, test di accettazione), ma
-**nulla e' ancora stato deployato**: manca l'accesso a Railway. Nessun codice Python,
-nessun servizio attivo, nessun database.
+Repository `newsroom` inizializzato, quattro commit. **S0a e' passato: llm_wiki gira su
+Railway.** L'app parte sotto schermo virtuale, entrambi i server interni rispondono, il
+dominio pubblico e' attivo e l'autenticazione funziona. Consumo a riposo **520-560 MB**,
+molto sotto la stima di 1-2 GB del piano. Restano aperte le due incognite che solo S0b
+puo' sciogliere: se l'ingest gira davvero a finestra invisibile, e quanta memoria serve
+con un progetto caricato. Nessun codice Python, nessun database.
+
+Servizio: `llmwiki` nel progetto Railway `alluring-surprise` (b4ede515).
+Dominio: https://llmwiki-production-208c.up.railway.app
 
 ## In corso
-- [ ] **S0a — llm_wiki parte su Railway?**
-      Deploy dell'immagine e misura del consumo di memoria, senza `app-state.json`.
-      Completo quando: `GET /health` risponde 200 dal dominio Railway **e** abbiamo la
-      cifra di RAM stabile a riposo, letta dai log `[memoria]` dell'entrypoint.
-      Bloccato su: accesso a Railway (token per la CLI, oppure deploy manuale da parte
-      dell'utente e dominio comunicato).
+- [ ] **S0b — l'ingest gira a finestra invisibile?**
+      E' la domanda vera di tutto il task S0, e l'unica che S0a non poteva toccare.
+      Completo quando: `deploy/llmwiki/acceptance_test.sh <project_id>` stampa GO o NO-GO.
+      Bloccato su: `app-state.json`, che esce da S1.
 
 ## Prossimi (in ordine)
-- [ ] S0b Test di accettazione completo (§S0.6 punti 2 e 3): deposito un documento e
-      verifico che la pagina compaia. E' la domanda vera: l'ingest gira a finestra invisibile?
-      Completo quando: il test stampa GO oppure NO-GO. Richiede `app-state.json`.
 - [ ] S1 llm_wiki sul PC, progetto configurato, 10 pagine da documenti veri.
       Produce `app-state.json`, che sblocca S0b. Richiede la scelta dell'endpoint di embedding.
 - [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
@@ -26,35 +25,40 @@ nessun servizio attivo, nessun database.
 - [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`).
 - [ ] S5 Censimento Google Drive in `media_asset`.
 
+## Fatto
+- [x] S-1 Repository `newsroom`: struttura di §6, `.gitignore`, `.env.example`,
+      `.gitattributes`, `README.md` in inglese, piano tecnico in `docs/`.
+- [x] **S0a llm_wiki parte su Railway.** Build al primo colpo, app avviata sotto Xvfb,
+      `/health` 200, token API attivo, `/api/v1/projects` risponde autenticato.
+
 ## Bloccato / da decidere con l'utente
-- **Accesso a Railway.** Blocca S0a, cioe' il task in corso. E' la cosa che serve adesso.
 - **Endpoint di embedding** (§12.1). Blocca S1, che produce `app-state.json`, che blocca S0b.
+  E' l'unica cosa che tiene fermo il task in corso.
+- **Volume persistente su `/data`:** da creare a mano dalla dashboard Railway. La CLI 5.48.0
+  va in panic su `railway volume add` (`volume.rs:836`, unwrap su None). Non blocca S0b —
+  senza volume lo stato viene riseminato a ogni avvio da `LLM_WIKI_STATE_B64` — ma le
+  pagine scritte dagli agenti andrebbero perse a ogni riavvio.
 - **Documenti sorgente** per `raw/sources/` (§12.4). Servono a S1 e S2.
-- **Piano B se S0 e' NO-GO:** §5 non prevede nessuna tabella per le pagine wiki ne' alcuna
-  colonna `vector`, malgrado pgvector sia nello stack. Se llm_wiki non gira 24/7, il
-  criterio 4 di §10 (ricerca in italiano) non e' soddisfacibile. Da riprendere solo in caso di NO-GO.
+- **Piano B se S0b e' NO-GO:** §5 non prevede tabelle per le pagine wiki ne' colonne
+  `vector`. Da riprendere solo in caso di NO-GO.
 
 ## Decisioni prese in questa sessione
-- Repository chiamato **`newsroom`** e non `boxing-agents`: il nome del piano cabla la
-  nicchia nel progetto, mentre il piano stesso dice che il pugilato e' la prima istanza,
-  non il prodotto. "Newsroom" descrive cosa fa il sistema — curare, scrivere, approvare,
-  pubblicare — e regge se domani la nicchia cambia.
-- **S0 spezzato in S0a e S0b.** Il piano lo dava come primo task, ma dipende da
-  `app-state.json`, che esce da S1, a sua volta bloccato dalla scelta dell'embedding. S0a
-  isola la parte avviabile oggi e chiude due dei tre rischi piu' probabili di §S0.7.
-- URL del `.deb` trovato e verificato (HTTP 200), tag `v0.6.11`: il punto §12.2 non e' piu'
-  un blocco. Sta in `.env.example` e come default nel Dockerfile.
-- **Nessuna soglia fissata** su memoria e storage: S0a misura, la decisione economica
-  la prende l'utente davanti al numero reale.
-- Aggiunto `.gitattributes`: entrypoint e Dockerfile devono restare LF anche su Windows,
-  altrimenti il container muore all'avvio senza un errore comprensibile.
-- Due scostamenti dal Dockerfile/entrypoint di §S0.1-S0.2, entrambi al servizio del test:
-  attesa attiva su Xvfb al posto di `sleep 2`, e un campionamento della memoria ogni 30s.
-- **Lingua, regola dell'utente:** tutto il codice in inglese — nome del repository,
-  identificatori, commenti, `README.md`, descrizione su GitHub. In italiano restano solo
-  i documenti di lavoro. `CLAUDE.md` §2 diceva l'opposto ("commenti in italiano") ed e'
-  stato corretto: una regola contraddittoria avrebbe sviato ogni sessione futura.
-- **Railway: si usa un project token**, non un account token (§3 di `CLAUDE.md`, minimo
-  privilegio). Vive in `.env`, mai in chat, mai in git.
-- **Per S0a non serve GitHub:** `railway up` carica la cartella locale. Il collegamento
-  a GitHub si fa dopo, quando il redeploy automatico varra' piu' dell'attrito.
+- Repository **`newsroom`** invece di `boxing-agents`: il nome del piano cabla la nicchia,
+  mentre il piano stesso dice che il pugilato e' la prima istanza, non il prodotto.
+- **S0 spezzato in S0a e S0b.** Il piano lo dava come primo task, ma dipendeva da
+  `app-state.json`, che esce da S1. La divisione ha permesso di chiudere oggi due dei tre
+  rischi di §S0.7 senza aspettare nulla dall'utente. E' stata la scelta giusta.
+- **Lingua:** tutto il codice in inglese, documenti di lavoro in italiano. `CLAUDE.md` §2
+  diceva l'opposto ed e' stato corretto.
+- **Railway con project token**, non account token (minimo privilegio). Deploy con
+  `railway up` dalla cartella locale, senza GitHub: durante un esperimento a tentativi il
+  collegamento a GitHub sarebbe solo attrito. Si aggiunge quando servira' il redeploy automatico.
+- **Nessuna soglia preventiva** su memoria e storage, per scelta dell'utente: si misura.
+
+## Scoperte su llm_wiki 0.6.11, non presenti nel piano
+- Le API di lettura stanno sotto **`/api/v1`**, non sulla radice. `/health` risponde su
+  entrambi. `deploy/llmwiki/acceptance_test.sh` e' stato corretto di conseguenza.
+- `authRequired` e' **true di default**: senza `LLM_WIKI_API_TOKEN` ogni endpoint utile
+  risponde 401. Il token e' impostato su Railway e in `.env`.
+- `mcpEnabled` e' **false**: il server MCP citato in §2 del piano va abilitato, non e'
+  attivo di default. Da verificare quando servira'.

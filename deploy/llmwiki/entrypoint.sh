@@ -16,6 +16,9 @@ else
 fi
 
 # Railway exposes a single public address, so nginx fans it out to both internal ports.
+# Default the port: an empty PORT would render "listen ;" and nginx would die with an
+# error that looks like a config bug rather than a missing variable.
+export PORT="${PORT:-8080}"
 envsubst '$PORT' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
 nginx
 echo "[entrypoint] nginx listening on port ${PORT}"
