@@ -45,11 +45,13 @@ done
 # Hard rule: no password, no VNC. A misconfigured variable must never leave an
 # interactive desktop open on the internet — this session holds the API keys.
 if [ -n "${VNC_PASSWORD:-}" ]; then
-  x11vnc -storepasswd "$VNC_PASSWORD" /root/.vncpass >/dev/null 2>&1
+  # Errors are not silenced: a VNC that dies quietly looks identical to a routing
+  # bug from the browser, and we would debug the wrong half of the stack.
+  x11vnc -storepasswd "$VNC_PASSWORD" /root/.vncpass
   # -localhost: only websockify may reach the VNC port, never the outside directly.
   x11vnc -display :99 -rfbauth /root/.vncpass -rfbport 5900 -localhost \
-         -forever -shared -noxdamage -quiet -bg >/dev/null 2>&1
-  websockify --web=/usr/share/novnc 127.0.0.1:6080 127.0.0.1:5900 >/dev/null 2>&1 &
+         -forever -shared -noxdamage -quiet -bg
+  websockify --web=/usr/share/novnc 127.0.0.1:6080 127.0.0.1:5900 &
   echo "[entrypoint] VNC enabled, reachable at /vnc/vnc.html"
 else
   echo "[entrypoint] VNC disabled: VNC_PASSWORD is not set"

@@ -16,6 +16,16 @@ sotto 1 $/mese: coerente con la stima data all'utente prima di procedere.
 **Rotto / imprevisto:** di nuovo backtick interpretati dalla shell dentro `node -e "..."`.
 Questa volta il comando e' fallito senza eseguire nulla. Passato allo strumento di edit
 per le modifiche ai file: `node -e` con doppi apici non va usato per scrivere markdown.
+
+**Correzione dopo il primo tentativo di collegamento (utente: "failed to connect"):**
+noVNC costruisce l'indirizzo del websocket dalla radice del dominio, non dalla cartella
+della pagina: con il client su `/vnc/vnc.html` chiamava comunque `/websockify`, che finiva
+sull'API di llm_wiki e rispondeva 502. Diagnosticato con una richiesta di upgrade su
+entrambi i percorsi: `/vnc/websockify` dava 101, `/websockify` dava 502. Aggiunta in nginx
+una `location = /websockify`, cosi' l'URL semplice funziona senza parametri da ricordare.
+Tolti anche i `>/dev/null 2>&1` da x11vnc e websockify: avevo silenziato i loro errori,
+contro la regola degli errori espliciti di CLAUDE.md. Ora i log mostrano l'avvio del VNC,
+ed e' cosi' che si e' potuto escludere subito che il server fosse morto.
 **Prossimo passo:** invariato. Serve `app-state.json` per S0b.
 
 ## 2026-09-02 — sessione #1
