@@ -1,0 +1,29 @@
+# --- SEGRETI ---
+.env
+.env.local
+app-state.json
+*service-account*.json
+*.pem
+
+# --- DATI DI TERZI / MATERIALE SORGENTE (stanno su Drive/R2) ---
+raw/
+media/
+
+# --- RIGENERABILE ---
+.llm-wiki/
+grafo.html
+graph.json
+*.db
+*.sqlite
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# --- PESANTE ---
+*.deb
+*.AppImage
+
+# --- SISTEMA ---
+.DS_Store
+Thumbs.db

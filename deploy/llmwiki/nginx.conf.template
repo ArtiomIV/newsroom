@@ -1,0 +1,16 @@
+events {}
+http {
+  server {
+    listen ${PORT};
+
+    # 19827 = clip server: il canale con cui l'agente deposita i documenti.
+    location /clip   { proxy_pass http://127.0.0.1:19827; }
+    location /clips/ { proxy_pass http://127.0.0.1:19827; }
+
+    # 19828 = API di lettura e rescan.
+    location /       { proxy_pass http://127.0.0.1:19828; }
+
+    # L'ingest di un documento puo' superare il minuto.
+    proxy_read_timeout 300s;
+  }
+}

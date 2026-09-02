@@ -1,0 +1,7 @@
+# Gli script che finiscono in un container Linux devono avere fine riga LF:
+# con CRLF il kernel non trova l'interprete e il container muore all'avvio.
+*.sh text eol=lf
+entrypoint.sh text eol=lf
+Dockerfile text eol=lf
+*.template text eol=lf
+*.sql text eol=lf
