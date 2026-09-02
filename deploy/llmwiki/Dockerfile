@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libwebkit2gtk-4.1-0 libappindicator3-1 librsvg2-2 \
       xvfb x11-utils dbus-x11 nginx ca-certificates curl gettext-base \
       procps \
+      x11vnc novnc websockify \
     && rm -rf /var/lib/apt/lists/*
 
 # Prebuilt package from the upstream Releases page: we never build their source.

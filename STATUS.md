@@ -3,7 +3,8 @@
 ## Dove siamo
 Repository `newsroom` inizializzato, quattro commit. **S0a e' passato: llm_wiki gira su
 Railway.** L'app parte sotto schermo virtuale, entrambi i server interni rispondono, il
-dominio pubblico e' attivo e l'autenticazione funziona. Consumo a riposo **520-560 MB**,
+dominio pubblico e' attivo e l'autenticazione funziona. E' raggiungibile anche la GUI, via
+noVNC su `/vnc/vnc.html`. Consumo a riposo **613 MB** con il VNC acceso, 520-560 senza:
 molto sotto la stima di 1-2 GB del piano. Restano aperte le due incognite che solo S0b
 puo' sciogliere: se l'ingest gira davvero a finestra invisibile, e quanta memoria serve
 con un progetto caricato. Nessun codice Python, nessun database.
@@ -30,6 +31,9 @@ Dominio: https://llmwiki-production-208c.up.railway.app
       `.gitattributes`, `README.md` in inglese, piano tecnico in `docs/`.
 - [x] **S0a llm_wiki parte su Railway.** Build al primo colpo, app avviata sotto Xvfb,
       `/health` 200, token API attivo, `/api/v1/projects` risponde autenticato.
+- [x] Vista remota della GUI via noVNC su `/vnc/vnc.html`, protetta da password.
+      Costo misurato: ~60-90 MB, sotto 1 $/mese. Il server VNC non parte se
+      `VNC_PASSWORD` e' vuota, e la porta VNC non esce mai da localhost.
 
 ## Bloccato / da decidere con l'utente
 - **Endpoint di embedding** (§12.1). Blocca S1, che produce `app-state.json`, che blocca S0b.
@@ -56,6 +60,9 @@ Dominio: https://llmwiki-production-208c.up.railway.app
 - **Nessuna soglia preventiva** su memoria e storage, per scelta dell'utente: si misura.
 
 ## Scoperte su llm_wiki 0.6.11, non presenti nel piano
+- **Nessuna interfaccia via HTTP.** Ogni percorso risponde JSON, anche `/index.html`: il
+  frontend vive dentro la webview di Tauri e non e' servito sulla rete. E' il motivo per
+  cui vedere la GUI da remoto richiede per forza un VNC.
 - Le API di lettura stanno sotto **`/api/v1`**, non sulla radice. `/health` risponde su
   entrambi. `deploy/llmwiki/acceptance_test.sh` e' stato corretto di conseguenza.
 - `authRequired` e' **true di default**: senza `LLM_WIKI_API_TOKEN` ogni endpoint utile

@@ -40,6 +40,16 @@ LLM_WIKI_BASE_URL=https://<domain> LLM_WIKI_API_TOKEN=<token> \
   ./deploy/llmwiki/acceptance_test.sh [project_id]
 ```
 
+## Remote screen
+
+llm_wiki serves no web UI: every HTTP path answers JSON, because the frontend lives inside
+the Tauri webview. To see the actual window running on the server, the image ships x11vnc
+and noVNC behind the same public domain, at `/vnc/vnc.html`.
+
+The VNC server starts only when `VNC_PASSWORD` is set, and the VNC port never leaves
+localhost — only the websocket proxy can reach it. An empty variable means no remote
+desktop at all, which is the safe default for a session holding API keys.
+
 ## Layout
 
 | Path | What lives there |

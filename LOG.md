@@ -55,3 +55,21 @@ che solo S0b puo' toccare.
 
 **Prossimo passo:** l'utente sceglie l'endpoint di embedding e installa llm_wiki sul PC per
 produrre `app-state.json`; poi S0b con `acceptance_test.sh`.
+
+## 2026-09-02 — sessione #1, coda
+**Fatto:** aggiunta la vista remota della GUI. Verificato prima che llm_wiki non esponga
+nessuna interfaccia HTTP: dieci percorsi sondati, tutti JSON, anche `/index.html`. Il
+frontend sta dentro la webview di Tauri, quindi un VNC era l'unica strada.
+Aggiunti `x11vnc`, `novnc` e `websockify` all'immagine; nginx smista `/vnc/` verso
+websockify sulla 6080 con gli header di upgrade WebSocket. Password da 16 caratteri
+generata, impostata come `VNC_PASSWORD` su Railway e scritta in `.env`, mai stampata.
+**Deciso:** il server VNC **non parte se `VNC_PASSWORD` e' vuota**, e x11vnc gira con
+`-localhost` cosi' la porta 5900 non e' raggiungibile dall'esterno: solo il proxy
+websocket ci arriva. Una variabile dimenticata non deve poter lasciare un desktop
+interattivo aperto su internet, visto che quella sessione contiene le API key.
+**Misura:** memoria salita da 520-560 MB a **613 MB** con il VNC acceso. Circa 60-90 MB,
+sotto 1 $/mese: coerente con la stima data all'utente prima di procedere.
+**Rotto / imprevisto:** di nuovo backtick interpretati dalla shell dentro `node -e "..."`.
+Questa volta il comando e' fallito senza eseguire nulla. Passato allo strumento di edit
+per le modifiche ai file: `node -e` con doppi apici non va usato per scrivere markdown.
+**Prossimo passo:** invariato. Serve `app-state.json` per S0b.
