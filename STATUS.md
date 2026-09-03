@@ -90,6 +90,30 @@ popolata, non prima: la decisione si prende meglio vedendo quali domande le si f
   il collegamento a Drive sta in Postgres, e la wiki rimanda a Postgres solo quando quel
   contenuto merita davvero un posto nell'indice.
 
+## Migliorie in standby — non farle finche' non servono
+Idee da un utente che ha forkato llm_wiki. Valutate il 2026-09-04: tre su quattro non
+ci servono, e una si fa senza fork. Qui sotto **quando** ciascuna diventerebbe utile,
+cosi' non le implementiamo per entusiasmo ne' le riscopriamo fra un mese.
+
+- **Strumenti MCP nostri accanto a quelli ufficiali.** L'unica che vale, e **senza fork**:
+  il nostro ponte puo' aggiungere strumenti propri a quelli che inoltra. Il piu' utile
+  sarebbe un `deposita_documento` che chiama `POST /clip`, che fra gli 11 ufficiali manca.
+  *Quando:* con S12, se scrivendo la skill emerge che agli agenti serve scrivere e non solo leggere.
+- **Server MCP dentro l'app (fork).** Gia' risolto meglio: il nostro sta accanto e non va
+  riportato a ogni rilascio di monte. *Quando:* mai, salvo che l'SDK sparisca dall'immagine.
+- **Bridging Cloudflare quando manca un dominio.** Noi il dominio ce l'abbiamo e nginx
+  instrada gia' `/mcp`. *Quando:* solo se servisse esporre l'app locale durante S8.
+- **Localizzazione e rilevamento lingua.** Le pagine escono gia' in italiano corretto.
+  Se comparisse deriva verso l'inglese, la leva sono `purpose.md` e `schema.md` **dentro
+  la cartella del progetto**, non il codice. *Quando:* mai, salvo deriva vera sui volumi.
+- **Chunking a due macro-blocchi per file grandi (fork della pipeline).** I nostri
+  documenti pesano 1-5 KB e passano in un colpo. *Quando:* se durante S8 l'ingestione dei
+  PDF e delle presentazioni pesanti diventa lenta o incappa nei rate limit dell'abbonamento.
+  E' la sola che giustificherebbe un fork, e solo con quel sintomo davanti.
+
+**Il dato piu' utile di quella segnalazione non e' il codice:** conferma che llm_wiki puo'
+girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con S8 esiste.
+
 ## Fatto
 - [x] S-1 Repository `newsroom` con la struttura di §6.
 - [x] S0a llm_wiki parte su Railway; letture sotto `/api/v1`, `POST /clip` sulla radice.
