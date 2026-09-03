@@ -18,6 +18,7 @@ RUN curl -fsSL "$LLM_WIKI_DEB_URL" -o /tmp/llm-wiki.deb \
     && rm /tmp/llm-wiki.deb && rm -rf /var/lib/apt/lists/*
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
+COPY mcp_http.mjs /opt/newsroom/mcp_http.mjs
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

@@ -32,6 +32,17 @@ http {
       proxy_read_timeout 3600s;
     }
 
+    # 19830 = our bridge that puts the bundled MCP server, which speaks stdio only,
+    # on the network. Buffering off: MCP streams replies as server-sent events, and
+    # nginx holding them back would look like a hung client.
+    location /mcp {
+      proxy_pass http://127.0.0.1:19830;
+      proxy_http_version 1.1;
+      proxy_buffering off;
+      proxy_set_header Host $host;
+      proxy_read_timeout 3600s;
+    }
+
     # 19828 = read and rescan API.
     location /       { proxy_pass http://127.0.0.1:19828; }
 

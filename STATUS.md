@@ -15,6 +15,19 @@ Progetto wiki: `italiantRingsidePromotion_LLMWIKI`, id `8251c3b0-2e06-4f44-a514-
 cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
 
 ## In corso
+- [ ] **S6 Server MCP raggiungibile via HTTP.**
+      Il server MCP incluso in llm_wiki parla solo stdio e non e' esponibile (verificato:
+      nessuna porta MCP in ascolto nel container). Dentro l'immagine ci sono pero' gia'
+      il server compilato, Node 18 e l'SDK MCP 1.29 con `streamableHttp.js`: basta un
+      nostro file che usi quel trasporto e avvii il server ufficiale come processo figlio.
+      Nessuna modifica a llm_wiki, nessuna dipendenza nuova.
+      Completo quando, in quest'ordine:
+      1. `POST /mcp` con `initialize` restituisce un `Mcp-Session-Id`;
+      2. `tools/list` elenca gli strumenti del server ufficiale;
+      3. una chiamata a uno strumento restituisce dati veri dalla wiki;
+      4. senza `MCP_TOKEN` valido la risposta e' 401 e il server non parte se la
+         variabile e' vuota (stessa regola del VNC);
+      5. un altro documento IRP entra in wiki e lo si verifica **passando da MCP**.
 - [ ] **S1 Qualita' delle pagine in italiano.** Il primo documento vero ha prodotto 13
       pagine e un grafo di 17 nodi / 49 archi. Completo quando l'utente ha letto le pagine
       e detto se il livello e' accettabile, e quando sappiamo **quanto e' costata**

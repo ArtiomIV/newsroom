@@ -57,6 +57,16 @@ else
   echo "[entrypoint] VNC disabled: VNC_PASSWORD is not set"
 fi
 
+# MCP over HTTP. Same rule as the VNC: no token, no server. The bridge refuses to start
+# on an empty MCP_TOKEN by itself, but keeping the check here too means the log says
+# plainly that the feature is off, instead of showing a process that died at boot.
+if [ -n "${MCP_TOKEN:-}" ]; then
+  node /opt/newsroom/mcp_http.mjs &
+  echo "[entrypoint] MCP bridge enabled, reachable at /mcp"
+else
+  echo "[entrypoint] MCP bridge disabled: MCP_TOKEN is not set"
+fi
+
 # Sample memory: this is the number that tells us whether llm_wiki is affordable
 # at ~$10 per GB-month. No threshold is set in advance, we just measure.
 (
