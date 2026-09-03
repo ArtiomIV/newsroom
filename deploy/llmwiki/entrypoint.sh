@@ -2,7 +2,7 @@
 set -euo pipefail
 
 STATE_DIR="$XDG_DATA_HOME/com.llmwiki.app"
-mkdir -p "$STATE_DIR" /data/progetto
+mkdir -p "$STATE_DIR" /data/project
 
 # Seed the configuration on first boot: creating a project is a GUI-only flow, and
 # there is no GUI on Railway. The file arrives ready-made from the laptop (plan S0.4).
