@@ -21,16 +21,60 @@ cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
       pagine. Completo quando l'utente le ha lette e ha detto se il livello e'
       accettabile, e quando sappiamo **quanto e' costata** l'ingestione su OpenRouter.
 
-## Prossimi (in ordine)
-- [ ] S2 Popolamento: 30-50 pagine, di cui 4-5 editoriali scritte dall'utente.
-- [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
-- [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`): solo anagrafica, per scelta di §9.
-- [ ] S5 Censimento Google Drive in `media_asset`.
-- [ ] Skill HTTP per i client che non parlano MCP: quella ufficiale ha `BASE` cablato su
-      `127.0.0.1`. Il token lo legge gia' dall'ambiente: e' una riga da cambiare.
-- [ ] Lettura della wiki da browser senza VNC: sincronizzare i markdown fuori dal volume,
-      non costruire un frontend. Il frontend di llm_wiki usa l'IPC di Tauri e in un
-      browser non funziona.
+## Prossimi — il piano di domani, in quest'ordine
+Obiettivo: **mappare la conoscenza in locale per non pagare i token dell'ingestione**,
+tenendo la tracciabilita' che solo llm_wiki produce (registro delle fonti, indice, grafo).
+Percorso A: l'app gira sul PC, il risultato si carica gia' indicizzato.
+
+- [ ] **S7 Prova di trasferimento, con un progetto finto.**
+      Prima domanda da chiudere, e con dieci minuti di lavoro invece di un mese buttato.
+      Creare in locale un progetto da 2-3 pagine, caricarlo con
+      `railway volume files upload`, aprirlo dal VNC.
+      Completo quando: una ricerca **sul server** trova una pagina creata **in locale**,
+      con `vectorHits > 0` e **senza** aver rigenerato l'indice.
+      Se fallisce, il resto del piano cambia: si ingerisce sul server e si paga.
+
+- [ ] **S8 Mappatura locale di tutta la conoscenza del business.**
+      Installare llm_wiki sul PC e configurarlo. **Prima cosa da guardare: se nella lista
+      dei provider c'e' una voce CLI** (Claude CLI / Codex CLI). Se c'e', l'ingestione usa
+      l'abbonamento invece dei token, ed e' tutto il senso di questo percorso. Se non c'e',
+      si usa OpenRouter anche in locale e il risparmio e' solo sulla velocita': in quel
+      caso fermarsi e riparlarne, perche' cambia la convenienza.
+      **L'embedding deve essere identico a quello del server**, o l'indice caricato e'
+      inutilizzabile: i vettori di due modelli diversi non si confrontano.
+      Completo quando: tutti i documenti di `raw/` risultano ingeriti, nessuno saltato.
+
+- [ ] **S9 Verifica della qualita' dell'ingestione.**
+      Non fidarsi del fatto che non ci siano errori a schermo: leggere
+      `.llm-wiki/ingest-warnings.log`, `review.json` e un campione di pagine.
+      Completo quando: esiste un elenco scritto dei problemi trovati, e nessuno e' grave.
+
+- [ ] **S10 Caricare il progetto vero su Railway** con la procedura validata da S7.
+
+- [ ] **S11 Test di collegamento dal server:** richiamare informazioni vere via API e via
+      MCP, e confrontarle con quello che si vede in locale.
+
+- [ ] **S12 Skill che spiega come parlare con la nostra wiki.**
+      Quella ufficiale ha `BASE` cablato su `127.0.0.1` e non prevede MCP remoto.
+      La nostra deve dire: endpoint `/mcp`, token da variabile d'ambiente, i 11 strumenti
+      disponibili, e quando conviene la ricerca ibrida invece della chat.
+      **Nessun segreto dentro: solo nomi di variabili.**
+
+- [ ] **S13 Installare la skill su Claude Cowork** e fare un recupero reale dalla wiki.
+      Completo quando: una domanda in italiano posta da Cowork restituisce la pagina giusta.
+
+## Da decidere prima di S2 — media e post (architettura)
+Impostazione dell'utente, che va nella direzione gia' prevista da §5 e S5 del piano:
+- **I file pesanti non entrano in llm_wiki.** Video e foto restano su Google Drive.
+  La wiki ne conserva **il riferimento** (id Drive e cartella contenitrice), non i byte.
+- **L'agente che crea post e reel lavora su una cartella Drive sincronizzata**, e quando
+  il contenuto va citato nella wiki usa l'id del file e delle cartelle che lo contengono.
+- **Indicizzare un post nella wiki e' una scelta, non un automatismo:** un post vive anche
+  in Postgres, dove nel tempo si accumulano le sue metriche (`post_metric`, append-only).
+  L'ipotesi da valutare: il collegamento Drive sta in Postgres, e la wiki rimanda a
+  Postgres solo quando ha davvero senso indicizzare quel contenuto.
+- **Da affrontare dopo aver sistemato llm_wiki**, non adesso: e' una decisione che si
+  prende meglio quando la wiki e' popolata e si vede cosa serve davvero.
 
 ## Fatto
 - [x] S-1 Repository `newsroom` con la struttura di §6.
