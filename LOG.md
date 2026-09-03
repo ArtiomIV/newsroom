@@ -1,5 +1,51 @@
 # LOG — registro delle azioni
 
+## 2026-09-04 — sessione #3: **S6 chiuso, MCP raggiungibile via HTTP**
+**Fatto:** il server MCP incluso in llm_wiki parla solo stdio. Ispezionando il container
+via `railway ssh` e' venuto fuori che dentro l'immagine c'e' gia' tutto il necessario per
+metterlo in rete: il server compilato in `/usr/lib/LLM Wiki/mcp-server/dist/src/index.js`,
+Node 18, e l'SDK MCP **1.29** con `server/streamableHttp.js`. Scritto
+`deploy/llmwiki/mcp_http.mjs` (124 righe): apre una porta, avvia il server ufficiale come
+processo figlio e fa da pompa di messaggi JSON-RPC fra i due trasporti. Non conosce nessuno
+strumento, quindi un aggiornamento di llm_wiki non lo rompe.
+Wiring: `COPY` nel Dockerfile, avvio condizionato a `MCP_TOKEN` nell'entrypoint,
+`location /mcp` in nginx. **Nessun file di llm_wiki modificato.**
+Scritto anche `scripts/mcp_check.mjs`, il client di verifica.
+
+**Verifica reale, tutti e cinque i criteri:**
+1. `initialize` → HTTP 200, sessione assegnata, `llm-wiki 0.4.26`.
+2. `tools/list` → 11 strumenti, fra cui `llm_wiki_rescan_sources`: un agente puo'
+   **innescare l'ingestione** via MCP, non solo leggere.
+3. `tools/call llm_wiki_projects` → progetto reale con path sul volume.
+4. Senza token → 401. Con `MCP_TOKEN` vuoto il ponte non parte.
+5. Depositato il terzo documento IRP (sponsor report GOG4) e ritrovato **via MCP**:
+   `mode: hybrid, token hits 23, vector hits 5`. Pagine passate da 17 a 25.
+
+**Rotto / imprevisto:** le chiamate agli strumenti rispondevano `LLM Wiki API 401`.
+Diagnosi per esclusione: token presente nel container (curl da dentro → 200), presente
+nell'ambiente del processo figlio (letto da `/proc/<pid>/environ`). Leggendo
+`dist/src/api-client.js` dentro l'immagine: `DEFAULT_API_BASE_URL` e' l'origine nuda e
+`apiPath()` aggiunge `/api/v1` da solo. Passavo una base che lo conteneva gia'.
+**Regola: `LLM_WIKI_API_BASE_URL` non deve contenere `/api/v1`.**
+
+**Deciso:** un processo figlio **per sessione** invece di uno condiviso: l'handshake MCP
+e' stato per-connessione, e condividerlo avrebbe richiesto di intercettare `initialize` e
+fabbricare risposte, cioe' conoscere il protocollo. Costo ~80 MB per sessione, mitigato da
+una **scadenza per inattivita' di 10 minuti** (`MCP_IDLE_TIMEOUT_MS`): i client raramente
+chiudono in modo pulito, e la memoria e' la voce che decide il costo di questo progetto.
+**Due token separati:** i client usano `MCP_TOKEN`, il token della wiki resta nel container
+e va solo al processo figlio. Revocare un agente non tocca l'API della wiki.
+
+**Comandi che hanno cambiato lo stato:**
+- `ssh-keygen -t ed25519` + `railway ssh keys add` → accesso shell al container
+- `railway variables --set-from-stdin MCP_TOKEN -s llmwiki --skip-deploys`
+- `railway up -s llmwiki -c -y` da `deploy/llmwiki/` (tre volte: ponte, correzione
+  della base URL, scadenza sessioni)
+
+**Prossimo passo:** decidere cosa resta aperto con l'utente. In sospeso da prima: il costo
+dell'ingestione su OpenRouter (mai letto), la qualita' delle pagine in italiano (S1), e la
+rotazione del token di sessione Railway finito nella trascrizione della sessione #2.
+
 ## 2026-09-03 — sessione #2, coda: **S0 chiuso con GO**
 **Fatto:** configurato il progetto nel VNC (fatto dall'utente) e chiuso il test di
 accettazione. Tutti e tre i criteri di S0b passati: `POST /clip` accetta il documento,
