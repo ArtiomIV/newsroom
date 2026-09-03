@@ -10,7 +10,8 @@ dentro llm_wiki.
 
 Servizio: `llmwiki` nel progetto Railway `alluring-surprise` (b4ede515).
 Dominio: https://llmwiki-production-208c.up.railway.app
-GUI: `/vnc/vnc.html`, password nella riga `VNC_PASSWORD` di `.env`.
+GUI (noVNC): https://llmwiki-production-208c.up.railway.app/vnc/vnc.html
+Password del VNC: riga `VNC_PASSWORD` di `.env` (mai in git).
 
 ## In corso
 - [ ] **S0b — l'ingest gira a finestra invisibile?**
