@@ -27,6 +27,10 @@ const MCP_TOKEN = process.env.MCP_TOKEN ?? "";
 // produces /api/v1/api/v1/... Its own default is the bare origin, so we match it.
 const WIKI_API = process.env.LLM_WIKI_API_BASE_URL ?? "http://127.0.0.1:19828";
 const WIKI_TOKEN = process.env.LLM_WIKI_API_TOKEN ?? "";
+// A child costs about 80 MB, and memory is the single line that decides this project's
+// hosting bill. Clients rarely close a session cleanly, so we expire idle ones instead
+// of trusting them to.
+const IDLE_TIMEOUT_MS = Number(process.env.MCP_IDLE_TIMEOUT_MS ?? 10 * 60 * 1000);
 
 function requirePath(path, what) {
   if (!existsSync(path)) {
@@ -51,6 +55,16 @@ const { StdioClientTransport } = await import(`${SDK}/client/stdio.js`);
 // process per session costs ~40 MB and keeps this file a pure message pump.
 const sessions = new Map();
 
+function touch(sessionId) {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  clearTimeout(session.idleTimer);
+  session.idleTimer = setTimeout(() => {
+    console.log(`[mcp-http] session ${sessionId} idle, closing`);
+    session.transport.close().catch(() => {});
+  }, IDLE_TIMEOUT_MS);
+}
+
 function authorized(req) {
   const header = req.headers.authorization ?? "";
   const given = Buffer.from(header.replace(/^Bearer\s+/i, ""));
@@ -68,7 +82,7 @@ async function openSession() {
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: () => randomUUID(),
     onsessioninitialized: (id) => {
-      sessions.set(id, { transport, child });
+      sessions.set(id, { transport, child, idleTimer: null });
       console.log(`[mcp-http] session ${id} open (${sessions.size} active)`);
     },
   });
@@ -78,6 +92,8 @@ async function openSession() {
   child.stderr?.on("data", (b) => console.error(`[mcp-server] ${b.toString().trim()}`));
 
   const close = () => {
+    const session = transport.sessionId ? sessions.get(transport.sessionId) : undefined;
+    if (session) clearTimeout(session.idleTimer);
     if (transport.sessionId) sessions.delete(transport.sessionId);
     child.close().catch(() => {});
     console.log(`[mcp-http] session closed (${sessions.size} active)`);
@@ -114,6 +130,7 @@ createServer(async (req, res) => {
     const body = req.method === "POST" ? await readBody(req) : undefined;
     const transport = known ? known.transport : await openSession();
     await transport.handleRequest(req, res, body);
+    if (transport.sessionId) touch(transport.sessionId);
   } catch (error) {
     console.error(`[mcp-http] ${error.stack ?? error}`);
     if (!res.headersSent) {
