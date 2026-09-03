@@ -63,6 +63,19 @@ Percorso A: l'app gira sul PC, il risultato si carica gia' indicizzato.
 - [ ] **S13 Installare la skill su Claude Cowork** e fare un recupero reale dalla wiki.
       Completo quando: una domanda in italiano posta da Cowork restituisce la pagina giusta.
 
+
+## Dopo — i passi del piano tecnico, ancora aperti
+Sono gli Step 2-5 di §9. Vengono **dopo** S7-S13, non prima: senza la wiki popolata non
+c'e' niente da sincronizzare.
+
+- [ ] S2 Popolamento: 30-50 pagine, di cui 4-5 editoriali scritte dall'utente
+      (tono di voce dei tre brand, glossario boxe IT/EN, regole editoriali).
+- [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
+      Template *Postgres with pgVector Engine*: quello standard non ha pgvector.
+- [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`): solo anagrafica, per scelta di §9.
+- [ ] S5 Censimento Google Drive in `media_asset`. Dipende dalla decisione sui media.
+- [ ] Lettura della wiki da browser senza VNC: sincronizzare i markdown fuori dal volume.
+      Il frontend di llm_wiki usa l'IPC di Tauri e in un browser non funziona.
 ## Da decidere prima di S2 — media e post (architettura)
 Impostazione dell'utente, che va nella direzione gia' prevista da §5 e S5 del piano:
 - **I file pesanti non entrano in llm_wiki.** Video e foto restano su Google Drive.
