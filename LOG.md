@@ -57,7 +57,7 @@ avrebbe prodotto `listen ;` e nginx sarebbe morto con un errore fuorviante.
 - `npm install -g @railway/cli` → railway 5.48.0
 - `railway add -s llmwiki` → servizio creato
 - `railway up -s llmwiki -c -y` → build e deploy riusciti
-- `railway domain -s llmwiki --port 8080` → https://llmwiki-production-208c.up.railway.app
+- `railway domain -s llmwiki --port 8080` → dominio pubblico generato (finito in `.env`)
 - `railway variable set --stdin LLM_WIKI_API_TOKEN` + `railway redeploy` → auth attiva
 
 **Misure raccolte:** memoria a riposo, app non configurata, **519 MB e 559 MB** su due

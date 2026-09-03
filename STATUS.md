@@ -9,9 +9,8 @@ di 1-2 GB del piano. Nessun codice Python, nessun database, nessun progetto conf
 dentro llm_wiki.
 
 Servizio: `llmwiki` nel progetto Railway `alluring-surprise` (b4ede515).
-Dominio: https://llmwiki-production-208c.up.railway.app
-GUI (noVNC): https://llmwiki-production-208c.up.railway.app/vnc/vnc.html
-Password del VNC: riga `VNC_PASSWORD` di `.env` (mai in git).
+Dominio pubblico: riga `LLM_WIKI_BASE_URL` di `.env` (fuori da git).
+GUI (noVNC): quel dominio + `/vnc/vnc.html`, password nella riga `VNC_PASSWORD`.
 
 ## In corso
 - [ ] **S0b — l'ingest gira a finestra invisibile?**
