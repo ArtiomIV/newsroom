@@ -62,7 +62,9 @@ cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
 - **Nessuna interfaccia via HTTP:** il frontend vive nella webview di Tauri, da cui il VNC.
 - `POST /clip` sta **sulla radice** e accetta `projectPath` nel corpo; le letture stanno
   sotto `/api/v1`. L'unica scrittura e' `POST /api/v1/projects/<id>/sources/rescan`.
-- **Il contenuto di una pagina si legge** da `GET /api/v1/projects/<id>/files/content?path=...`,  e `current` funziona come id del progetto attivo. Avevo scritto il contrario dopo aver  sondato le forme sbagliate: la rotta e' quella usata dalla skill ufficiale.
+- **Il contenuto di una pagina si legge** da `GET /api/v1/projects/<id>/files/content?path=...`,
+  e `current` funziona come id del progetto attivo. Avevo scritto il contrario dopo aver
+  sondato le forme sbagliate: la rotta e' quella usata dalla skill ufficiale.
 - **Un documento genera molte pagine:** la panoramica IRP ne ha prodotte 13, tipizzate in
   entity / project / concept / stakeholder / source. La tipizzazione e' vicina a §5.
 - Il server **MCP usa stdio, non una porta**: non e' esponibile: si esegue accanto al
