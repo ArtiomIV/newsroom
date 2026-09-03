@@ -23,7 +23,7 @@ cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
 ## Prossimi (in ordine)
 - [ ] S2 Popolamento: 30-50 pagine, di cui 4-5 editoriali scritte dall'utente.
 - [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
-- [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`): solo anagrafica, l'API non da' il testo.
+- [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`): solo anagrafica, per scelta di §9 del piano.
 - [ ] S5 Censimento Google Drive in `media_asset`.
 - [ ] Skill per gli agenti: quella ufficiale e' cablata su `127.0.0.1`, va ripuntata sul
       nostro dominio. Oppure server MCP locale con `LLM_WIKI_API_BASE_URL`.
@@ -62,7 +62,7 @@ cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
 - **Nessuna interfaccia via HTTP:** il frontend vive nella webview di Tauri, da cui il VNC.
 - `POST /clip` sta **sulla radice** e accetta `projectPath` nel corpo; le letture stanno
   sotto `/api/v1`. L'unica scrittura e' `POST /api/v1/projects/<id>/sources/rescan`.
-- **L'API non restituisce il contenuto di un file.** Solo elenco, grafo e ricerca.
+- **Il contenuto di una pagina si legge** da `GET /api/v1/projects/<id>/files/content?path=...`,  e `current` funziona come id del progetto attivo. Avevo scritto il contrario dopo aver  sondato le forme sbagliate: la rotta e' quella usata dalla skill ufficiale.
 - **Un documento genera molte pagine:** la panoramica IRP ne ha prodotte 13, tipizzate in
   entity / project / concept / stakeholder / source. La tipizzazione e' vicina a §5.
 - Il server **MCP usa stdio, non una porta**: non e' esponibile: si esegue accanto al
