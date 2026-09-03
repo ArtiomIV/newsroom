@@ -1,5 +1,38 @@
 # LOG — registro delle azioni
 
+## 2026-09-03 — sessione #2, coda: **S0 chiuso con GO**
+**Fatto:** configurato il progetto nel VNC (fatto dall'utente) e chiuso il test di
+accettazione. Tutti e tre i criteri di S0b passati: `POST /clip` accetta il documento,
+llm_wiki lo ingerisce **senza nessun comando manuale e a finestra mai visibile**, e la
+pagina compare in `GET /api/v1/projects/<id>/files`. Il rischio numero 2 di §S0.7 — timer
+JavaScript sospesi senza finestra visibile — **non esiste**. llm_wiki e' il motore della
+wiki, online 24/7, e il piano prosegue come scritto.
+Poi depositata la panoramica stagione IRP 2026-2027 (presentazione Marp, CSS tolto:
+12.227 byte diventati 4.925 di testo vero). In **100 secondi** llm_wiki ha prodotto
+**13 pagine collegate**: 4 entita' (i pugili), 4 progetti (Gloves of Glory 4-5-6 e la
+stagione), 2 concetti, 2 stakeholder, 1 pagina sorgente. Grafo: **17 nodi, 49 archi**.
+Una domanda in italiano (*"chi sono i pugili del roster IRP?"*) risponde in modalita'
+**hybrid**: 17 token hits, 6 vector hits, 3 graph hits.
+
+**Rotto / imprevisto:** il primo test e' uscito NO-GO perche' il modello non era ancora
+configurato. **Con il modello mancante il guasto e' indistinguibile da una WebView morta:**
+il rescan risponde `ok: true` con la coda vuota e nei log del container non compare un
+solo errore. Senza la segnalazione dell'utente avremmo cambiato architettura per una
+casella non compilata. Regola: prima di diagnosticare un problema di ingestione, si
+verifica la configurazione del modello.
+
+**Deciso:** i documenti sensibili del vault IRP (contratti, schede atleta) restano fuori.
+Depositata solo la panoramica stagione, che non contiene dati contrattuali.
+
+**Scoperto:** l'API v1 **non espone il contenuto di un file** — solo elenco, grafo,
+ricerca e `POST /projects/<id>/sources/rescan`. Il testo si ottiene solo dalla ricerca.
+Per S4 va bene: il ponte verso Postgres sincronizza l'anagrafica, non il testo.
+Il server MCP usa **stdio, non una porta**: non e' esponibile per costruzione, ma legge
+`LLM_WIKI_API_BASE_URL`, quindi si fa girare accanto al client puntandolo al dominio.
+
+**Prossimo passo:** giudicare la qualita' delle pagine in italiano (S1) e misurare quanto
+e' costata questa ingestione su OpenRouter, che e' il primo dato di spesa reale.
+
 ## 2026-09-03 — sessione #2
 **Fatto:** creato il volume da 5 GB montato su `/data` del servizio `llmwiki` e verificato
 che persista davvero: dopo il redeploy l'entrypoint ha stampato
