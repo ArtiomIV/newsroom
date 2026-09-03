@@ -1,92 +1,72 @@
-# STATUS — aggiornato 2026-09-02, sessione #1
+# STATUS — aggiornato 2026-09-03, sessione #2
 
 ## Dove siamo
-Repository `newsroom` inizializzato, otto commit. **S0a e' passato: llm_wiki gira su
-Railway.** L'app parte sotto schermo virtuale, entrambi i server interni rispondono, il
-dominio pubblico funziona, l'autenticazione e' attiva, e la GUI e' usabile da browser via
-noVNC. Consumo a riposo **613 MB** con il VNC acceso, 520-560 senza: molto sotto la stima
-di 1-2 GB del piano. Nessun codice Python, nessun database, nessun progetto configurato
-dentro llm_wiki.
+llm_wiki gira su Railway con un **volume persistente su `/data`**, e la persistenza e'
+verificata: dopo un redeploy l'app ha ritrovato il proprio `app-state.json`. La GUI e'
+usabile da browser via noVNC, il canale di deposito documenti (`POST /clip`) risponde e
+autentica. Manca solo la configurazione del progetto, che l'utente sta facendo nel VNC.
+Nessun codice Python, nessun database.
 
-Servizio: `llmwiki` nel progetto Railway `alluring-surprise` (b4ede515).
+Servizio: `llmwiki` nel progetto Railway `alluring-surprise`.
 Dominio pubblico: riga `LLM_WIKI_BASE_URL` di `.env` (fuori da git).
 GUI (noVNC): quel dominio + `/vnc/vnc.html`, password nella riga `VNC_PASSWORD`.
 
 ## In corso
 - [ ] **S0b — si spingono documenti da fuori e la wiki li ingerisce da sola?**
-      E' la domanda vera di tutto il task S0, e l'unica che S0a non poteva toccare.
-      Tre criteri, tutti e tre necessari, verificati da
-      `deploy/llmwiki/acceptance_test.sh <project_id>`:
-      1. **Push:** `POST /clip` da fuori accetta il documento. **Gia' verificato oggi:**
-         la rotta esiste e risponde, con `projectPath` mancante come unico ostacolo.
-      2. **Ingest automatico:** senza nessun comando manuale, il clip watcher lo raccoglie
-         e llm_wiki genera la pagina, con la finestra mai visibile.
-      3. **Verifica:** la pagina compare davvero in `GET /api/v1/projects/<id>/files`.
+      Tre criteri, tutti necessari, verificati da `deploy/llmwiki/acceptance_test.sh <id>`:
+      1. **Push:** `POST /clip` accetta il documento. **Verificato:** risponde e autentica,
+         manca solo `projectPath`. Script pronto: `scripts/push_document.mjs`.
+      2. **Ingest automatico:** senza comandi manuali il clip watcher lo raccoglie e
+         genera la pagina, con la finestra mai visibile. **E' l'incognita vera.**
+      3. **Verifica:** la pagina compare in `GET /api/v1/projects/<id>/files`.
          Mai fidarsi della risposta del rescan (vincolo di §11 del piano).
-      Serve, in quest'ordine: volume su `/data`, endpoint di embedding + chiave del
-      modello, progetto configurato (nel VNC, o via `projectPath` nel corpo del clip).
+      Manca solo il passo dell'utente: progetto su `/data/project` + chiave OpenRouter.
 
 ## Prossimi (in ordine)
 - [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
 - [ ] S1 Prime 10 pagine da documenti veri, per giudicare la qualita' in italiano.
-      Non produce piu' `app-state.json` come prerequisito di S0b: si puo' fare dopo.
 - [ ] S2 Popolamento: 30-50 pagine, di cui 4-5 editoriali scritte dall'utente.
 - [ ] S4 Ponte wiki -> Postgres (`kb/sync.py`).
 - [ ] S5 Censimento Google Drive in `media_asset`.
 
 ## Fatto
-- [x] S-1 Repository `newsroom`: struttura di §6, `.gitignore`, `.env.example`,
-      `.gitattributes`, `README.md` in inglese, piano tecnico in `docs/`.
-- [x] **S0a llm_wiki parte su Railway.** Build al primo colpo, app avviata sotto Xvfb,
-      `/health` 200, token API attivo, `/api/v1/projects` risponde autenticato.
-- [x] Vista remota della GUI via noVNC su `/vnc/vnc.html`, protetta da password.
-      Costo misurato: ~60-90 MB, sotto 1 $/mese. Il server VNC non parte se
-      `VNC_PASSWORD` e' vuota, e la porta VNC non esce mai da localhost.
-      Corretto l'instradamento di `/websockify`, senza il quale il client non si collegava.
+- [x] S-1 Repository `newsroom`: struttura di §6, `.gitignore`, `.env.example`, `README.md`.
+- [x] **S0a llm_wiki parte su Railway.** `/health` 200, token API attivo, API sotto `/api/v1`.
+- [x] Vista remota della GUI via noVNC, protetta da password. Costo misurato ~60-90 MB.
+- [x] **Volume da 5 GB su `/data`, e persistenza dimostrata dopo un redeploy.**
+- [x] Dominio pubblico rimosso dai file versionati.
 
 ## Bloccato / da decidere con l'utente
-- **Volume su `/data`, da creare dalla dashboard** (servizio `llmwiki` → Settings →
-  Volumes → Add Volume → `/data`). La CLI 5.48.0 va in panic su `railway volume add`
-  (`volume.rs:836`, unwrap su None). **E' diventato urgente:** ora la configurazione si fa
-  dentro il VNC e finisce su `/data`, che senza volume vive nel container e sparisce al
-  primo redeploy. Va fatto PRIMA di configurare, o si butta via il lavoro.
-- **Endpoint di embedding** (§12.1). Serve per completare la configurazione di llm_wiki,
-  quindi per S0b. llm_wiki non include nessun modello e vuole un endpoint compatibile
-  OpenAI; Ollama in locale non e' raggiungibile dal container. L'utente ha chiesto il
-  confronto delle opzioni: **da preparare alla prossima sessione**.
-- **Documenti sorgente** per `raw/sources/` (§12.4). Servono a S1 e S2.
-- **Piano B se S0b e' NO-GO:** §5 non prevede tabelle per le pagine wiki ne' colonne
-  `vector`. Da riprendere solo in caso di NO-GO.
+- **Configurazione nel VNC:** progetto su `/data/project`, modello ed embedding OpenRouter.
+  E' l'unica cosa che blocca S0b. Le chiavi le digita l'utente, non passano dalla chat.
+- **Ruotare il token di sessione Railway** (`railway logout` + `railway login`): e' finito
+  nella trascrizione di questa sessione. Non e' in git, ma va invalidato.
+- **Documenti sorgente.** Ne esistono gia' di reali nel vault Obsidian di IRP
+  (`00_Italian Ringside Promotion/`): 8 pagine e documenti veri in `raw/`. Contiene pero'
+  dati personali e contrattuali, e il suo `project.md` vieta di esportarli senza richiesta
+  esplicita. Serve il via libera dell'utente, e conviene partire dai non sensibili.
+- **Piano B se S0b e' NO-GO:** §5 non prevede tabelle per le pagine wiki. Solo in caso di NO-GO.
 
 ## Decisioni prese in questa sessione
-- Repository **`newsroom`** invece di `boxing-agents`: il nome del piano cabla la nicchia,
-  mentre il piano stesso dice che il pugilato e' la prima istanza, non il prodotto.
-- **S0 spezzato in S0a e S0b.** Il piano lo dava come primo task, ma dipendeva da
-  `app-state.json`, che esce da S1. La divisione ha permesso di chiudere due dei tre
-  rischi di §S0.7 senza aspettare nulla dall'utente. E' stata la scelta giusta.
-- **Il VNC ha reso obsoleta la procedura di §S0.4.** Il piano prescriveva di configurare
-  sul PC, esportare `app-state.json` e caricarlo in base64, perche' "su Railway la GUI non
-  la vedi". Ora la si vede: si configura direttamente li'. Cade la catena
-  embedding → S1 → app-state.json → S0b, e resta embedding → configurazione → S0b.
-  E' un effetto collaterale non previsto di una richiesta nata come diagnostica.
-- **Lingua:** tutto il codice in inglese, documenti di lavoro in italiano. `CLAUDE.md` §2
-  diceva l'opposto ed e' stato corretto.
-- **Railway con project token**, non account token (minimo privilegio). Deploy con
-  `railway up` dalla cartella locale, senza GitHub: durante un esperimento a tentativi il
-  collegamento a GitHub sarebbe solo attrito. Si aggiunge quando servira' il redeploy automatico.
-- **Nessuna soglia preventiva** su memoria e storage, per scelta dell'utente: si misura.
-- **VNC accettato con il rischio dichiarato:** desktop interattivo esposto su internet,
-  su una sessione che conterra' le API key. Mitigato con password obbligatoria (senza,
-  il server non parte) e porta VNC confinata a localhost. Per disattivarlo bastera'
-  cancellare `VNC_PASSWORD` da Railway e riavviare.
+- **Embedding e modello entrambi su OpenRouter**, che ora espone `/api/v1/embeddings`
+  compatibile OpenAI. Una chiave invece di due fornitori: meno superficie, meno da mantenere.
+- **S0b riscritto in tre criteri espliciti** (push, ingest automatico, verifica), su
+  richiesta dell'utente: il push da fuori era implicito nel piano, ora e' un criterio.
+- `/data/progetto` rinominata `/data/project`: il codice sta in inglese.
+
+## Trappole da non ripetere
+- **`railway up` si lancia da `deploy/llmwiki/`**, mai dalla radice: railpack non trova
+  il Dockerfile e muore in prepare. Il deploy attivo resta su, non viene sostituito.
+- **Git Bash converte `/data`** in un percorso Windows: i comandi Railway con percorsi
+  assoluti vogliono `MSYS_NO_PATHCONV=1`. Era questa la causa del panic su `volume add`.
+- **`~/.railway/config.json` non si stampa:** contiene il token di sessione dell'account.
 
 ## Scoperte su llm_wiki 0.6.11, non presenti nel piano
-- **Nessuna interfaccia via HTTP.** Ogni percorso risponde JSON, anche `/index.html`: il
-  frontend vive dentro la webview di Tauri e non e' servito sulla rete. E' il motivo per
-  cui vedere la GUI da remoto richiede per forza un VNC.
-- Le API di lettura stanno sotto **`/api/v1`**, non sulla radice. `/health` risponde su
-  entrambi. `deploy/llmwiki/acceptance_test.sh` e' stato corretto di conseguenza.
-- `authRequired` e' **true di default**: senza `LLM_WIKI_API_TOKEN` ogni endpoint utile
-  risponde 401. Il token e' impostato su Railway e in `.env`.
-- `mcpEnabled` e' **false**: il server MCP citato in §2 del piano va abilitato, non e'
-  attivo di default. Da verificare quando servira'.
+- **Nessuna interfaccia via HTTP:** ogni percorso risponde JSON, il frontend vive nella
+  webview di Tauri. E' il motivo per cui la GUI da remoto richiede un VNC.
+- Le API di lettura stanno sotto **`/api/v1`**; `POST /clip` sta invece **sulla radice**,
+  e accetta `projectPath` nel corpo della richiesta.
+- nginx instrada verso il clip server solo `/clip` e `/clips/`: `POST /project` esiste
+  ma non e' raggiungibile. Una riga di nginx, da aggiungere se servira'.
+- `authRequired` e' **true** di default; `mcpEnabled` e' **false** e va acceso quando
+  servira' agli agenti.

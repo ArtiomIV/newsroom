@@ -1,5 +1,43 @@
 # LOG — registro delle azioni
 
+## 2026-09-03 — sessione #2
+**Fatto:** creato il volume da 5 GB montato su `/data` del servizio `llmwiki` e verificato
+che persista davvero: dopo il redeploy l'entrypoint ha stampato
+`app-state.json already on the volume, leaving it alone`. E' la prova che serviva, non
+una deduzione. S0b esplicitato in tre criteri (push, ingest automatico, verifica su
+`/files`) su richiesta dell'utente. Scritto `scripts/push_document.mjs` e collaudato
+contro il server vivo: risponde `projectPath is required`, cioe' il canale funziona e
+manca solo il progetto. Tolto il dominio pubblico da tutti i file versionati: resta solo
+in `LLM_WIKI_BASE_URL` dentro `.env`.
+
+**Rotto / imprevisto:**
+- Il panic di `railway volume add` della sessione #1 non era un bug di Railway: **Git Bash
+  converte `/data` in un percorso Windows** prima che la CLI lo veda. Con
+  `MSYS_NO_PATHCONV=1` passa al primo tentativo. Serve anche `railway link` con l'account,
+  perche' il project token non e' autorizzato a collegare la directory.
+- **`railway up` va lanciato da `deploy/llmwiki/`, mai dalla radice.** Dalla radice
+  railpack riceve tutto il repository, non trova nessun Dockerfile e muore in fase di
+  prepare dopo 8 secondi. Il deploy attivo non viene toccato: Railway sostituisce
+  l'immagine solo a build riuscita.
+- **Un token di sessione dell'account Railway e' finito nella trascrizione** leggendo
+  `~/.railway/config.json`. Non e' in git. Chiesto all'utente di ruotarlo con
+  `railway logout` + `railway login`. Regola per il futuro: quel file non si stampa.
+
+**Deciso:** embedding e modello passano **entrambi da OpenRouter**, che ora espone
+`/api/v1/embeddings` compatibile OpenAI. Una chiave sola invece di due fornitori: meno
+superficie, una fattura, niente da mantenere. Jina scartata solo per questo.
+Le chiavi le digita l'utente dentro il VNC, non passano dalla chat.
+Rinominata `/data/progetto` in `/data/project`: il codice sta in inglese, e cambiarlo
+prima che il volume esistesse e' costato zero.
+
+**Comandi che hanno cambiato lo stato:**
+- `railway link -p b4ede515... -e production -s llmwiki` (senza `RAILWAY_TOKEN`)
+- `MSYS_NO_PATHCONV=1 railway volume add -m /data` → volume `llmwiki-volume-WiXM`, Ready
+- `railway up -s llmwiki -c -y` da `deploy/llmwiki/` → immagine `8e864c0a`, attiva
+
+**Prossimo passo:** l'utente configura progetto ed embedding nel VNC su `/data/project`,
+poi si deposita un documento vero e si chiude S0 con GO o NO-GO.
+
 ## 2026-09-02 — sessione #1, coda
 **Fatto:** aggiunta la vista remota della GUI. Verificato prima che llm_wiki non esponga
 nessuna interfaccia HTTP: dieci percorsi sondati, tutti JSON, anche `/index.html`. Il
