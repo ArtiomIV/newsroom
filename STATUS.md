@@ -13,11 +13,18 @@ Dominio pubblico: riga `LLM_WIKI_BASE_URL` di `.env` (fuori da git).
 GUI (noVNC): quel dominio + `/vnc/vnc.html`, password nella riga `VNC_PASSWORD`.
 
 ## In corso
-- [ ] **S0b — l'ingest gira a finestra invisibile?**
+- [ ] **S0b — si spingono documenti da fuori e la wiki li ingerisce da sola?**
       E' la domanda vera di tutto il task S0, e l'unica che S0a non poteva toccare.
-      Completo quando: `deploy/llmwiki/acceptance_test.sh <project_id>` stampa GO o NO-GO.
-      Serve, in quest'ordine: volume su `/data`, scelta dell'embedding, configurazione
-      del progetto dentro il VNC.
+      Tre criteri, tutti e tre necessari, verificati da
+      `deploy/llmwiki/acceptance_test.sh <project_id>`:
+      1. **Push:** `POST /clip` da fuori accetta il documento. **Gia' verificato oggi:**
+         la rotta esiste e risponde, con `projectPath` mancante come unico ostacolo.
+      2. **Ingest automatico:** senza nessun comando manuale, il clip watcher lo raccoglie
+         e llm_wiki genera la pagina, con la finestra mai visibile.
+      3. **Verifica:** la pagina compare davvero in `GET /api/v1/projects/<id>/files`.
+         Mai fidarsi della risposta del rescan (vincolo di §11 del piano).
+      Serve, in quest'ordine: volume su `/data`, endpoint di embedding + chiave del
+      modello, progetto configurato (nel VNC, o via `projectPath` nel corpo del clip).
 
 ## Prossimi (in ordine)
 - [ ] S3 Postgres+pgvector su Railway e `migrations/001_init.sql` con le 8 tabelle di §5.
