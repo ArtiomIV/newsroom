@@ -23,7 +23,9 @@ const PORT = Number(process.env.MCP_HTTP_PORT ?? 19830);
 // only. Remote clients authenticate with MCP_TOKEN, so revoking their access does not
 // touch the wiki's API.
 const MCP_TOKEN = process.env.MCP_TOKEN ?? "";
-const WIKI_API = process.env.LLM_WIKI_API_BASE_URL ?? "http://127.0.0.1:19828/api/v1";
+// No /api/v1 here: the bundled client prepends it, and a base that already carries it
+// produces /api/v1/api/v1/... Its own default is the bare origin, so we match it.
+const WIKI_API = process.env.LLM_WIKI_API_BASE_URL ?? "http://127.0.0.1:19828";
 const WIKI_TOKEN = process.env.LLM_WIKI_API_TOKEN ?? "";
 
 function requirePath(path, what) {
