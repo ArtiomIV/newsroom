@@ -35,6 +35,14 @@ chiusa e da cosa dipende.
 
 - [ ] **S7 Prova di trasferimento, con un progetto finto.** Tre pagine create in locale,
       caricate con `railway volume files upload`, aperte dal VNC.
+      **Meta' gia' verificata, senza installare niente** (sessione #4): il comando esiste e
+      accetta una cartella ricorsiva; **la cartella nascosta `.llm-wiki/` viene trasferita**,
+      che era il rischio vero; e il contenuto arriva **byte per byte**, stesso SHA-256,
+      accenti e virgolette tipografiche intatti. **Resta da provare solo l'indice LanceDB**,
+      e quello richiede l'installazione locale.
+      **Ma trasferire non basta:** `set_project` rifiuta una cartella che l'app non ha nel
+      registro (`Unknown LLM Wiki project`). Il progetto va **anche registrato**, e questo
+      cambia S10 (vedi li').
       *Chiuso quando:* una ricerca **sul server** trova una pagina creata **in locale**,
       con `vectorHits` maggiore di zero e **senza** rigenerare l'indice.
       *Se fallisce:* prima di arrendersi, provare `llm_wiki_embed_page`, che ricostruisce
@@ -61,6 +69,11 @@ chiusa e da cosa dipende.
 
 - [ ] **S10 Caricare il progetto vero su Railway**, con la procedura validata da S7.
       Occasione giusta per correggere il nome del progetto, che ha una `t` di troppo.
+      **Il caricamento e' risolto, la registrazione no:** l'API non adotta una cartella
+      arrivata dall'esterno. Due strade, da decidere con l'utente: **aprire il progetto dal
+      VNC** (semplice, manuale, una volta sola) oppure **scrivere il progetto dentro
+      `app-state.json` sul volume** e riavviare (automatizzabile, ma tocca la
+      configurazione di produzione). *Serve:* la decisione dell'utente.
 
 - [ ] **S11 Test di collegamento dal server.** Richiamare informazioni vere via API e via
       MCP, e confrontarle con quello che si vede in locale.
@@ -243,5 +256,12 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   massimo era in ottava posizione. Vanno riordinati da chi legge.
 - **`graph?q=` non e' una query di vicinato:** restituisce i nodi che combaciano e solo gli
   archi fra quelli — con due nodi trovati, zero archi. Per il vicinato serve il grafo intero.
+- **`railway volume files upload` trasferisce cartelle intere, file nascosti compresi**, e
+  conserva i byte: stesso SHA-256 di qua e di la'. Verificato con accenti italiani,
+  virgolette tipografiche, trattini lunghi e simboli.
+- **L'app non adotta una cartella di progetto arrivata sul volume:** `set_project` risponde
+  `Unknown LLM Wiki project`. Registro dei progetti e filesystem sono due cose separate.
+- **`/data/progetto`, la vecchia cartella rinominata nella sessione #2, esiste ancora ed e'
+  vuota.** Residuo innocuo, 4 KB. Il progetto vero pesa 1,3 MB su 5 GB di volume.
 - **Ogni pagina ha un frontmatter YAML** con `type`, `related` e `sources`: e' il modo
   in cui un agente segue i collegamenti e cita il documento d'origine.
