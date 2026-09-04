@@ -50,6 +50,11 @@ chiusa e da cosa dipende.
       embedding, non la pipeline di ingestione. Solo se non basta nemmeno quella S8 e S10 cadono.
 
 - [ ] **S8 Mappatura locale della conoscenza del business.** Installare llm_wiki sul PC.
+      **Pacchetto gia' scaricato:** `LLM-Wiki-0.6.11-windows-x64-portable.zip`, 45 MB in
+      `~/Downloads`. **Stessa versione del server e stesso identico build** — `api-client.js`
+      e `index.js` combaciano al byte con quelli nel container, quindi rotte e strumenti
+      sono gli stessi e non vanno riverificati. Portable: si estrae e si lancia, ma
+      **lo stato va comunque in `%APPDATA%`**, non accanto all'eseguibile.
       **Il controllo dei dieci secondi e' gia' passato, e senza installare niente:** il
       binario 0.6.11 contiene `claude_cli` e `codex_cli` come provider veri, con detect,
       spawn, kill e transport dedicati. Il risparmio cercato esiste. Resta da confermarlo
@@ -70,10 +75,9 @@ chiusa e da cosa dipende.
 - [ ] **S10 Caricare il progetto vero su Railway**, con la procedura validata da S7.
       Occasione giusta per correggere il nome del progetto, che ha una `t` di troppo.
       **Il caricamento e' risolto, la registrazione no:** l'API non adotta una cartella
-      arrivata dall'esterno. Due strade, da decidere con l'utente: **aprire il progetto dal
-      VNC** (semplice, manuale, una volta sola) oppure **scrivere il progetto dentro
-      `app-state.json` sul volume** e riavviare (automatizzabile, ma tocca la
-      configurazione di produzione). *Serve:* la decisione dell'utente.
+      arrivata dall'esterno. **Deciso: si apre il progetto dal VNC**, che e' manuale ma una
+      volta sola. Scrivere dentro `app-state.json` resta l'alternativa, e diventa
+      interessante solo se i progetti diventano molti.
 
 - [ ] **S11 Test di collegamento dal server.** Richiamare informazioni vere via API e via
       MCP, e confrontarle con quello che si vede in locale.
@@ -256,6 +260,8 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   massimo era in ottava posizione. Vanno riordinati da chi legge.
 - **`graph?q=` non e' una query di vicinato:** restituisce i nodi che combaciano e solo gli
   archi fra quelli — con due nodi trovati, zero archi. Per il vicinato serve il grafo intero.
+- **Il pacchetto Windows contiene il server MCP** (`mcp-server/dist/src/index.js`), come
+  l'immagine Linux: in locale il collegamento MCP si fa via **stdio**, non via HTTP.
 - **`railway volume files upload` trasferisce cartelle intere, file nascosti compresi**, e
   conserva i byte: stesso SHA-256 di qua e di la'. Verificato con accenti italiani,
   virgolette tipografiche, trattini lunghi e simboli.
