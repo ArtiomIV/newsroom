@@ -140,8 +140,9 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
       Copre **tutti e due i casi di collegamento**: HTTP verso il nostro ponte remoto, e
       **stdio verso un'app installata sul PC**, che serve a S8 — l'app in locale non
       espone MCP su HTTP, quel ponte lo abbiamo scritto noi.
-      Divisa in due file sull'esempio di quella ufficiale: `SKILL.md` per l'agente e
-      `api-reference.md`, letto solo da chi lavora via HTTP.
+      Divisa in tre file sull'esempio di quella ufficiale: `SKILL.md` per l'agente,
+      `api-reference.md` per chi lavora via HTTP, `examples.md` con le ricette e la
+      lettura dei punteggi. Solo il primo occupa contesto sempre.
       **Prova completa:** `claude -p --mcp-config .mcp.json --strict-mcp-config` ha
       espanso le variabili, si e' collegato al ponte su Railway e ha risposto alla domanda
       *"chi sono i pugili del roster IRP"* con le pagine giuste — hybrid, 24 token hits,
@@ -227,5 +228,13 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
 - **`llm_wiki_status` e' lo strumento di diagnosi:** riporta `enabled`, `mcpEnabled`,
   `authRequired`, `allowUnauthenticated`, `tokenSource`, `allowLanAccess`, versione e
   progetti. Sul server: tutto acceso, `tokenSource: env`, `allowUnauthenticated: false`.
+- **Il punteggio della ricerca ibrida e' RRF con k=60**, verificato al decimale: un
+  `0.032787` e' `2/61`, cioe' primo posto in entrambe le liste; `0.015625` e' `1/64`,
+  quarto in una sola. I valori sono minuscoli per costruzione: **conta il divario, non la
+  soglia.** Chi non ha `vectorScore` non e' stato trovato semanticamente.
+- **La ricerca NON restituisce i risultati ordinati per punteggio:** su una query reale il
+  massimo era in ottava posizione. Vanno riordinati da chi legge.
+- **`graph?q=` non e' una query di vicinato:** restituisce i nodi che combaciano e solo gli
+  archi fra quelli — con due nodi trovati, zero archi. Per il vicinato serve il grafo intero.
 - **Ogni pagina ha un frontmatter YAML** con `type`, `related` e `sources`: e' il modo
   in cui un agente segue i collegamenti e cita il documento d'origine.

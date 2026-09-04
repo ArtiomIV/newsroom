@@ -118,6 +118,26 @@ quello di S8. Aggiunta la forma con `command` e `args` invece di `url`, con le t
 condizioni che la fanno funzionare: percorso dell'installazione, Node 20+ sul PATH, e
 **l'app aperta** — quel server e' un client dell'API locale, non un suo sostituto.
 
+**Quinta revisione dell'utente: "e il file examples che ha nashsu?"** Serviva, e leggerlo ha
+prodotto la scoperta piu' utile della sessione. Il loro `examples.md` spiega **come si
+leggono i punteggi**, cosa che nessuna delle nostre fonti diceva. Verificato sul nostro
+server e confermato al decimale: **RRF con k=60**. Un risultato a `0.03278688...` e'
+esattamente `2/61`, cioe' primo posto sia nella lista per parole sia in quella vettoriale;
+`wiki/index.md` a `0.015625` e' `1/64`. Finora quei numeri li avevamo solo copiati senza
+sapere cosa fossero.
+**Due cose il loro file non le dice, e le abbiamo misurate noi:**
+1. **La ricerca non restituisce i risultati ordinati per punteggio.** Su `sponsor` con
+   `topK: 8` il massimo (`0.0336`) stava in **ottava** posizione, dietro un primo da
+   `0.0328`: la risposta raggruppa per come il risultato e' stato trovato. Chi legge "il
+   primo risultato" legge la pagina sbagliata.
+2. **`graph?q=` non e' una query di vicinato.** Filtra i nodi che combaciano e ritorna solo
+   gli archi fra quelli: con due nodi trovati, **zero archi**. Per il vicinato serve il
+   grafo intero, filtrato a mano.
+Scritto `examples.md` (125 righe) con queste, le ricette, la diagnosi per sintomo e le
+note Windows del loro file — barre in avanti nei percorsi, due punti da codificare quando
+un percorso fa da id di progetto, e `curl` che in PowerShell e' un alias di
+`Invoke-WebRequest`. Servono a S8, che gira su Windows.
+
 **Deciso:** la skill resta in questo repository. Se servisse altrove, un collegamento in
 `~/.claude/skills/` costa zero e non crea una seconda copia da tenere allineata.
 
