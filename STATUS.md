@@ -137,6 +137,9 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
       token, e un documento nuovo ritrovato passando da MCP.
 
 ## Bloccato / da decidere con l'utente
+- **`allowLanAccess` e' acceso.** Su Railway e' innocuo: l'API ascolta dentro il container
+  e ci arriva solo nginx. **Su un portatile espone la wiki a chiunque sia sulla stessa
+  Wi-Fi.** Da spegnere nell'installazione locale di S8, salvo motivo contrario.
 - **Ruotare il token di sessione Railway** (`railway logout`, poi `railway login`): e'
   finito nella trascrizione della sessione #2. Non e' in git, ma va invalidato.
 - **Documenti sensibili del vault IRP** (contratti, schede atleta): restano fuori finche'
@@ -193,5 +196,15 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
 - **`.mcp.json` espande le variabili d'ambiente al momento della connessione**, nell'URL
   e negli header. Provato con uno scope `local` temporaneo: `✔ Connected` con l'URL
   ancora scritto `${LLM_WIKI_BASE_URL}/mcp`. E' cio' che rende versionabile il file.
+- **Il README ufficiale del server MCP elenca 10 strumenti, l'app 0.6.11 ne espone 11:**
+  `embed_page` non c'e'. La documentazione di monte e' gia' vecchia, e conferma che la
+  nostra skill non deve elencare gli strumenti ma rimandare a `tools/list`.
+- **Due interruttori in Settings → API + MCP** governano tutto: *Enable local HTTP API* e
+  *Enable MCP access*. Col secondo spento `llm_wiki_status` risponde lo stesso e tutti gli
+  altri strumenti danno un errore esplicito: **un solo strumento che funziona non prova
+  niente.** Vanno accesi nell'installazione locale di S8.
+- **`llm_wiki_status` e' lo strumento di diagnosi:** riporta `enabled`, `mcpEnabled`,
+  `authRequired`, `allowUnauthenticated`, `tokenSource`, `allowLanAccess`, versione e
+  progetti. Sul server: tutto acceso, `tokenSource: env`, `allowUnauthenticated: false`.
 - **Ogni pagina ha un frontmatter YAML** con `type`, `related` e `sources`: e' il modo
   in cui un agente segue i collegamenti e cita il documento d'origine.
