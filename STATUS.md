@@ -130,9 +130,17 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
 - [x] Volume da 5 GB su `/data`; persistenza dimostrata riavviando il container.
 - [x] **S0b GO:** push da fuori, ingestione automatica headless, pagina verificata.
 - [x] Ricerca ibrida funzionante: parole + vettori + grafo.
-- [x] **S12 Skill `llm-wiki` per gli agenti** in `.claude/skills/llm-wiki/`: un solo file
-      che copre i due canali, con rotte e schemi letti dal codice dentro il container e
-      provati sul server vivo. Dentro solo nomi di variabili.
+- [x] **S12 Collegamento e skill per gli agenti, collaudati.** `.mcp.json` alla radice
+      registra il server MCP con `${LLM_WIKI_BASE_URL}` e `${MCP_TOKEN}`: il collegamento
+      e' configurazione, non istruzioni da rileggere, e nel file versionato non c'e' nessun
+      segreto. La skill `.claude/skills/llm-wiki/` spiega come si collegano i tre tipi di
+      client e **cosa `tools/list` non dice**; non ripete gli strumenti, che il client
+      scopre da solo e aggiornati.
+      **Prova completa:** `claude -p --mcp-config .mcp.json --strict-mcp-config` ha
+      espanso le variabili, si e' collegato al ponte su Railway e ha risposto alla domanda
+      *"chi sono i pugili del roster IRP"* con le pagine giuste — hybrid, 24 token hits,
+      10 vector hits. L'approvazione interattiva serve all'uso quotidiano dentro `claude`,
+      non al funzionamento.
 - [x] **S6 MCP via HTTP:** handshake, 11 strumenti, chiamate con dati veri, 401 senza
       token, e un documento nuovo ritrovato passando da MCP.
 

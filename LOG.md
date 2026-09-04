@@ -78,6 +78,24 @@ passava lo stesso. **Regola: ogni sostituzione automatica su un file normalizza
  e
 verifica di aver trovato il bersaglio, altrimenti si ferma.**
 
+**Collaudo finale, su richiesta dell'utente: "perche' non lo lanci te".** Giusto: il prompt
+di approvazione di un server di progetto e' interattivo, ma non e' l'unica strada. Con
+`claude -p --mcp-config .mcp.json --strict-mcp-config --allowedTools mcp__llm-wiki__...`
+parte una sessione annidata che carica il nostro file senza chiedere approvazione.
+**Ha funzionato al primo colpo:** variabili espanse, collegamento al ponte su Railway,
+`llm_wiki_search` chiamato davvero, e *"chi sono i pugili del roster IRP"* ha restituito
+`hybrid, 24 token hits, 10 vector hits` con le pagine giuste. E' la prova che mancava, ed
+**e' anche la forma del criterio di S13**: un client vero, una domanda in italiano, la
+pagina giusta. Resta da rifarlo da Cowork, che e' un client diverso.
+La ricetta e' entrata nella skill: collauda tutta la catena, `.mcp.json` compreso, e non
+chiede niente a nessuno, quindi si puo' mettere in uno script.
+
+**Il fallimento silenzioso si e' ripresentato una terza volta**, e stavolta il controllo
+l'ha fermato: la voce S12 in "Fatto" era rimasta alla prima versione perche' anche quella
+sostituzione era scivolata via su CRLF. Le altre erano andate a segno. Senza il guard
+avremmo avuto uno STATUS che descriveva una skill diversa da quella nel repository — cioe'
+esattamente cio' che `CLAUDE.md` §5 vieta.
+
 **Comandi che hanno cambiato lo stato:** nessuno sul server. Le scritture sono i commit
 `54c7212` (skill), `dd10bd7` (documenti), `27f7cb1` (`.mcp.json` e riscrittura) e
 `4c58e21` (diagnostica corretta).
