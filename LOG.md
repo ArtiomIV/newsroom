@@ -96,6 +96,24 @@ sostituzione era scivolata via su CRLF. Le altre erano andate a segno. Senza il 
 avremmo avuto uno STATUS che descriveva una skill diversa da quella nel repository — cioe'
 esattamente cio' che `CLAUDE.md` §5 vieta.
 
+**Terza revisione dell'utente: skill universale, e la correzione su nashsu.**
+L'utente ha chiesto di togliere ogni riferimento a boxe, Railway e nomi del progetto: la
+skill parla del collegamento a llm_wiki, non di questo cliente. Fatto, e verificato con un
+controllo automatico sui termini vietati.
+**Avevo sbagliato sul repository separato:** avevo guardato solo `nashsu/llm_wiki` e
+concluso che non esistesse. **Esiste: `nashsu/llm_wiki_skill`**, quattro file, installabile
+con `npx skills add <repo> --skill llm-wiki`. L'ha trovato l'utente insistendo.
+Leggerla ha insegnato tre cose, tutte adottate: la `description` deve dire **anche quando
+non attivarsi** (la loro esclude esplicitamente Obsidian, Notion, "cerca nelle mie note");
+la skill si divide in piu' file cosi' solo `SKILL.md` occupa contesto sempre — creato
+`api-reference.md` con il contratto HTTP completo; e il repository separato esiste perche'
+quella skill e' **un prodotto per estranei**. La nostra no.
+Va detto anche il contrario: **quella ufficiale e' solo HTTP e cablata su `127.0.0.1`**,
+non tocca MCP. Per un'istanza remota non serve. La parte MCP resta un pezzo nostro.
+
+**Deciso:** la skill resta in questo repository. Se servisse altrove, un collegamento in
+`~/.claude/skills/` costa zero e non crea una seconda copia da tenere allineata.
+
 **Comandi che hanno cambiato lo stato:** nessuno sul server. Le scritture sono i commit
 `54c7212` (skill), `dd10bd7` (documenti), `27f7cb1` (`.mcp.json` e riscrittura) e
 `4c58e21` (diagnostica corretta).

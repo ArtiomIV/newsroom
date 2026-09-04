@@ -136,6 +136,9 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
       segreto. La skill `.claude/skills/llm-wiki/` spiega come si collegano i tre tipi di
       client e **cosa `tools/list` non dice**; non ripete gli strumenti, che il client
       scopre da solo e aggiornati.
+      **Universale:** nessun riferimento a questo progetto dentro, cosi' e' portabile.
+      Divisa in due file sull'esempio di quella ufficiale: `SKILL.md` per l'agente e
+      `api-reference.md`, letto solo da chi lavora via HTTP.
       **Prova completa:** `claude -p --mcp-config .mcp.json --strict-mcp-config` ha
       espanso le variabili, si e' collegato al ponte su Railway e ha risposto alla domanda
       *"chi sono i pugili del roster IRP"* con le pagine giuste — hybrid, 24 token hits,
@@ -154,6 +157,13 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   l'utente non decide come trattarli. Finora caricati solo documenti non sensibili.
 
 ## Decisioni prese in questa sessione
+- **La skill resta in questo repository, ma senza niente di questo progetto dentro.**
+  Un repository a parte serve a chi distribuisce la skill a estranei — e' il motivo per cui
+  `nashsu/llm_wiki_skill` esiste, installabile con `npx skills add`. Noi abbiamo un
+  consumatore solo, e un secondo posto significherebbe una skill che diverge dal codice che
+  documenta. *Quando cambiera':* se servisse su una macchina o un agente che non clona
+  questo repo, la strada e' un collegamento in `~/.claude/skills/`, non un repository.
+  Un repository separato solo se la si condivide fuori.
 - **La skill sta nel repository, non nella cartella utente:** `.claude/skills/llm-wiki/`.
   Vale per chiunque cloni il progetto e la storia dei cambiamenti resta in git.
 - **Rotte e schemi presi dal codice dentro il container, non dalla memoria né dai
