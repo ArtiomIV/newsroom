@@ -28,10 +28,22 @@ returns `401 {"error":"unauthorized"}` without one.
 | Route | Notes |
 |---|---|
 | `GET /projects` | `{ projects: [...], currentProject: {...} }`. Each project carries `id`, `name`, `path`, `current`. |
-| `GET /projects/{id}/files?root=wiki&recursive=true&maxFiles=N` | `root` is `wiki`, `sources` or `all`. **The result is a nested tree, not a flat list:** directory nodes carry `children` and `isDir: true`, file nodes carry `path` and `size`. A `truncated` flag reports clipping. |
+| `GET /projects/{id}/files?root=wiki&recursive=true&maxFiles=N` | `root` is `wiki`, `sources` or `all`. **The result is a nested tree, not a flat list:** directory nodes carry `children` and `isDir: true`, file nodes carry `path` and `size`. See the `maxFiles` note below. |
 | `GET /projects/{id}/files/content?path=wiki/...` | `{ path, content }` with the full markdown, frontmatter included. Only public paths — `wiki/`, `raw/sources/` — are allowed; internal app state is not reachable. |
 | `GET /projects/{id}/graph?q=…&nodeType=…&limit=N` | `{ nodes, edges }`. All parameters optional. |
 | `GET /projects/{id}/reviews?status=unresolved&type=…&limit=N` | `status` is `unresolved` (default), `resolved` or `all`. `type` filters on `missing-page`, `duplicate`, `contradiction`, `confirm`, `suggestion`. The app writes these itself while ingesting: it is the fastest read on ingest quality. |
+
+### The `maxFiles` trap
+
+**`maxFiles` counts every node in the tree, directories included, and a value below that
+total returns `413` instead of a truncated answer.** Measured on a tree of 25 files in 14
+directories: `maxFiles=38` → `413`, `maxFiles=39` → `200` with all 25 files and
+`truncated: false`. A value far above the tree size is accepted without complaint.
+
+So this parameter is not a page size and cannot be used to paginate — there is no cursor
+either. Leave it unset, or set it generously; narrow with `root=` when the tree is large.
+Upstream documentation describes 413 as the response to *exceeding* the cap, which is the
+opposite of the observed behaviour.
 
 ## Searching
 
@@ -54,12 +66,20 @@ POST /projects/{id}/chat
 runs the app's own agent. Prefer `search` plus a read when facts are enough. Replies stream
 as server-sent events; a client that expects plain JSON must handle `data:` lines.
 
+The response carries `events` (`agentStart`, `turnStart`, … `done`), a `message` with the
+answer, the `mode` and a `session_id` usable to continue the exchange.
+
+**Check `agent.chat` in the status payload before relying on this route.** On older builds
+chat lived only in the desktop window and the route answered `501`; upstream documentation
+still says so. On 0.6.11 it answers `200` — verified — so a skill that refuses to call it is
+leaving a working tool unused.
+
 ## Writing
 
 | Route | Notes |
 |---|---|
 | `POST <base URL>/clip` — `{"title":…,"content":…,"projectPath":…}` | **On the root, outside `/api/v1`.** The only way to add a document; MCP has no equivalent. `projectPath` is only needed until the app has an active project. A 200 means *accepted*, never *ingested* — see below. |
-| `POST /projects/{id}/sources/rescan` | Runs the app's Source Watch rules over the sources folder. Also answers `ok: true` when it ingests nothing at all. |
+| `POST /projects/{id}/sources/rescan` | Runs the app's Source Watch rules over the sources folder. Answers `{ ok, projectId, result: { changedTasks: [...], queue: {...} } }` — **`changedTasks` is nested under `result`**, and lists what this rescan detected as created, modified or deleted. It answers `ok: true` with an empty list both when nothing changed and when the watcher is misconfigured; Source Watch filters exclude some extensions by default. Ingest then runs asynchronously. |
 | `POST /projects/{id}/pages/embed` — `{"path":…,"force":…}` | Rebuilds the vector index for **one existing page** under `wiki/`. Returns `pageId`, `revision`, `chunks`, `vectorsWritten`, `status`. Useful when pages arrived by a route that skipped embedding, or after the embedding configuration changed: it costs embedding calls only, not a full ingest. |
 
 ### Verifying a write
@@ -71,6 +91,15 @@ not even after a restart.
 
 Always poll `GET /projects/{id}/files?root=wiki&recursive=true` until the new page appears.
 Budget **60–180 seconds** per document.
+
+## Limits and failure codes
+
+| Code | Cause | What to do |
+|---|---|---|
+| `401` | missing, wrong or unsubstituted token | check the environment before blaming the token |
+| `413` | `maxFiles` below the number of nodes in the tree | raise it, or narrow with `root=` |
+| `429` | rate limited — upstream documents a global ceiling around 120 requests/second | back off at least a second, then retry once |
+| `503` | either the local HTTP API is disabled (`enabled: false`), or too many concurrent requests — upstream documents 64 in flight | back off at least two seconds; if it persists, check the switch in Settings |
 
 ## Diagnosing
 
