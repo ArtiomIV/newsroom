@@ -26,6 +26,20 @@ scrittura in produzione e non era chiesta.
 - `railway volume files --volume llmwiki-volume-WiXM upload <cartella> /transfer_test`
 - `railway ssh -s llmwiki "rm -rf /data/transfer_test"` — rimossa la mia prova a fine test
 
+**Deciso con l'utente:** per S10 si registra il progetto **aprendolo dal VNC**. Manuale ma
+una volta sola; scrivere dentro `app-state.json` resta in riserva per quando i progetti
+saranno molti.
+
+**Preparata l'installazione locale.** L'utente ha scaricato
+`LLM-Wiki-0.6.11-windows-x64-portable.zip` (45 MB). Ispezionato **senza estrarlo**:
+contiene `LLM Wiki.exe` (82,6 MB), `pdfium/`, `README-portable.txt` e **`mcp-server/`**,
+quindi anche in locale il canale MCP esiste — via stdio, non HTTP.
+**`api-client.js` (13916 byte) e `index.js` (24182 byte) sono identici al byte a quelli
+dentro il container:** stesso build, quindi rotte, strumenti e comportamenti gia' verificati
+valgono in locale senza riprovarli. Il README avverte che la portable **usa comunque la
+cartella dati normale dell'applicazione**, cioe' `%APPDATA%`: spostare la cartella non
+perde il registro dei progetti.
+
 **Prossimo passo:** l'installazione locale, che e' dell'utente. Poi la seconda meta' di S7:
 indice costruito sul PC, trasferito, e una ricerca sul server con `vectorHits` sopra zero.
 
