@@ -45,8 +45,42 @@ dentro l'immagine, via `railway ssh`; poi ognuna provata con curl contro il domi
 - **La skill sta nel repository**, non nella cartella utente: vale per chiunque cloni il
   progetto e i cambiamenti restano in git.
 
-**Comandi che hanno cambiato lo stato:** nessuno. Sessione di sola lettura sul server;
-l'unica scrittura e' il commit `54c7212` sul branch `feat/S12-skill-agenti`.
+**Corretto dopo la prima revisione dell'utente:** la skill spiegava *cosa* chiedere alla
+wiki ma non *come collegarsi*, ed elencava gli 11 strumenti che un client MCP scopre gia' da
+solo con `tools/list`. Due difetti opposti: mancava la meta' che serviva e c'era la meta'
+che invecchia. **Il collegamento e' configurazione, non prosa:** aggiunto `.mcp.json` alla
+radice con `${LLM_WIKI_BASE_URL}` e `${MCP_TOKEN}`. Verificato che l'espansione avvenga
+davvero alla connessione — stesso server registrato con scope `local` in una cartella
+temporanea, `claude mcp list` ha risposto `✔ Connected` con l'URL ancora letterale nel
+file — quindi si versiona senza segreti. Provato anche il caricatore `.env` in PowerShell
+documentato nella skill.
+
+**Seconda revisione dell'utente: confronto con il README ufficiale e prove di guasto.**
+Nel repository di nashsu non esiste nessun `SKILL.md`: quella che chiamavamo "skill
+ufficiale" e' `mcp-server/README.md`, una configurazione **stdio** che presuppone l'app
+sullo stesso PC. **Elenca 10 strumenti mentre 0.6.11 ne espone 11** (`embed_page`): la
+documentazione di monte e' gia' vecchia, ed e' l'argomento migliore per non elencare gli
+strumenti nella nostra skill.
+Provati i due modi di fallire che la skill descriveva: **con il token letterale arriva
+`401 unauthorized`, con il dominio letterale no** — arriva un errore di URL non valido.
+**La skill sbagliava proprio li'**, nella riga diagnostica: dava 401 per entrambi. Corretta
+con una tabella dei due sintomi separati.
+Aggiunti tre pezzi mancanti, presi dal README e verificati con `llm_wiki_status`: i due
+interruttori *Enable local HTTP API* e *Enable MCP access* (col secondo spento `status`
+risponde lo stesso e tutto il resto no); il pinning di `set_project`, che dura quanto il
+processo e quindi, col nostro ponte, quanto la sessione; e **`allowLanAccess` acceso**,
+innocuo dietro nginx ma da spegnere su un portatile.
+
+**Rotto una seconda volta, e vale la regola:** due modifiche a `LOG.md` erano gia' fallite
+**in silenzio**. I file sono CRLF sul disco e le stringhe di ricerca multi-riga non
+combaciavano; senza un controllo dopo la sostituzione lo script usciva pulito e il commit
+passava lo stesso. **Regola: ogni sostituzione automatica su un file normalizza 
+ e
+verifica di aver trovato il bersaglio, altrimenti si ferma.**
+
+**Comandi che hanno cambiato lo stato:** nessuno sul server. Le scritture sono i commit
+`54c7212` (skill), `dd10bd7` (documenti), `27f7cb1` (`.mcp.json` e riscrittura) e
+`4c58e21` (diagnostica corretta).
 
 **Prossimo passo:** l'utente approva il server MCP del progetto lanciando `claude` con le
 variabili caricate, e verifica `/mcp` → `✔ Connected` con gli 11 strumenti. Poi installa
