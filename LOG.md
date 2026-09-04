@@ -111,6 +111,13 @@ quella skill e' **un prodotto per estranei**. La nostra no.
 Va detto anche il contrario: **quella ufficiale e' solo HTTP e cablata su `127.0.0.1`**,
 non tocca MCP. Per un'istanza remota non serve. La parte MCP resta un pezzo nostro.
 
+**Quarta revisione dell'utente: e in locale?** Lacuna vera. Il nostro `/mcp` esiste perche'
+sul server c'e' il ponte che abbiamo scritto; **un'app installata sul PC parla solo stdio**.
+La skill lo diceva a parole ma non dava il `.mcp.json` per quel caso, che e' esattamente
+quello di S8. Aggiunta la forma con `command` e `args` invece di `url`, con le tre
+condizioni che la fanno funzionare: percorso dell'installazione, Node 20+ sul PATH, e
+**l'app aperta** — quel server e' un client dell'API locale, non un suo sostituto.
+
 **Deciso:** la skill resta in questo repository. Se servisse altrove, un collegamento in
 `~/.claude/skills/` costa zero e non crea una seconda copia da tenere allineata.
 

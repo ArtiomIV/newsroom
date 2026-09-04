@@ -75,12 +75,30 @@ Same three fields — transport `http`, the URL ending in `/mcp`, an `Authorizat
 header — typed into that client's configuration. If it cannot expand environment variables,
 the real values go there, in the client's own config, never in the project.
 
-### The app's bundled MCP server, over stdio
+### An app on this machine: stdio, not HTTP
 
-When the app runs on the same machine, launch its server directly instead:
-`node <install path>/mcp-server/dist/src/index.js`, with `LLM_WIKI_API_TOKEN` in the
-environment and optionally `LLM_WIKI_API_BASE_URL`. This is the upstream arrangement and it
-only reaches an instance on `127.0.0.1`; a remote instance needs the HTTP transport above.
+**The app does not serve MCP over HTTP.** Its bundled server speaks stdio only, so a local
+instance is reached by launching that server as a subprocess — a different `.mcp.json`
+shape, with `command` instead of `url`:
+
+```json
+{ "mcpServers": { "llm-wiki": {
+  "command": "node",
+  "args": ["<install path>/mcp-server/dist/src/index.js"],
+  "env": { "LLM_WIKI_API_TOKEN": "${LLM_WIKI_API_TOKEN}" }
+} } }
+```
+
+Find `<install path>` where the application was installed — the folder holding
+`mcp-server/dist/src/index.js`, beside the executable. It needs Node.js 20 or newer on
+`PATH`. Add `LLM_WIKI_API_BASE_URL` only to point at a non-default port, and **never with
+`/api/v1` in it**.
+
+The app must be **running**: this server is a client of the app's local API, not a
+replacement for it. With the app closed every tool fails with a connection error.
+
+A remote instance cannot be reached this way. Serving MCP over the network takes a bridge
+in front of the stdio server, and then the HTTP form above applies.
 
 ### A client that does not speak MCP at all
 
