@@ -48,7 +48,9 @@ dentro l'immagine, via `railway ssh`; poi ognuna provata con curl contro il domi
 **Comandi che hanno cambiato lo stato:** nessuno. Sessione di sola lettura sul server;
 l'unica scrittura e' il commit `54c7212` sul branch `feat/S12-skill-agenti`.
 
-**Prossimo passo:** l'utente installa llm_wiki sul PC replicando l'embedding
+**Prossimo passo:** l'utente approva il server MCP del progetto lanciando `claude` con le
+variabili caricate, e verifica `/mcp` → `✔ Connected` con gli 11 strumenti. Poi installa
+llm_wiki sul PC replicando l'embedding
 `text-embedding-3-small` su OpenRouter, e sceglie Claude CLI come provider di chat. Poi
 S7: progetto finto, tre pagine, `railway volume files upload`, e una ricerca sul server
 che le trovi con `vectorHits` maggiore di zero senza rigenerare l'indice.
