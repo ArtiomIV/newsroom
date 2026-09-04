@@ -1,5 +1,34 @@
 # LOG — registro delle azioni
 
+## 2026-09-05 — sessione #4, coda: **S7 per meta', senza installare niente**
+**Fatto:** verificato il presupposto su cui poggiava S7 e che nessuno aveva mai provato.
+`railway volume files upload` **esiste** e accetta una cartella, non solo un file (l'opzione
+`--volume` va **prima** del sottocomando, non dopo). Caricata una cartella di prova con
+dentro una pagina piena di accenti italiani, virgolette tipografiche, trattini lunghi e
+simboli, piu' una sottocartella **nascosta** `.llm-wiki/`.
+**Tre incognite chiuse:** la cartella nascosta passa — era il rischio vero, perche' li' dentro
+vive l'indice LanceDB; il contenuto arriva **byte per byte**, stesso SHA-256 (`152253db…`,
+595 byte); e la codifica regge. **Resta da provare solo la leggibilita' dell'indice**, che
+richiede l'installazione locale.
+
+**Scoperto, e cambia S10:** trasferire la cartella non basta. `llm_wiki_set_project` su
+`/data/transfer_test` risponde `Unknown LLM Wiki project`: **registro dei progetti e
+filesystem sono separati**, e l'API non adotta una cartella arrivata dall'esterno. La prova
+non ha toccato lo stato del server — un progetto prima, un progetto dopo. Restano due strade
+per S10, da decidere con l'utente: aprire il progetto dal VNC, oppure scrivere il progetto
+dentro `app-state.json` e riavviare.
+
+**Rotto / imprevisto:** `/data/progetto`, la cartella rinominata nella sessione #2, e'
+ancora li'. E' vuota (4 KB), quindi residuo innocuo: non l'ho cancellata perche' e' una
+scrittura in produzione e non era chiesta.
+
+**Comandi che hanno cambiato lo stato:**
+- `railway volume files --volume llmwiki-volume-WiXM upload <cartella> /transfer_test`
+- `railway ssh -s llmwiki "rm -rf /data/transfer_test"` — rimossa la mia prova a fine test
+
+**Prossimo passo:** l'installazione locale, che e' dell'utente. Poi la seconda meta' di S7:
+indice costruito sul PC, trasferito, e una ricerca sul server con `vectorHits` sopra zero.
+
 ## 2026-09-04 — sessione #4: **S12 chiuso, la skill per gli agenti**
 **Fatto:** scritta `.claude/skills/llm-wiki/SKILL.md` (120 righe), una skill sola per i due
 canali: `/mcp` con gli 11 strumenti per i client MCP, `/api/v1` per tutto il resto.
