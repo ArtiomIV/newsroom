@@ -1,11 +1,13 @@
-# STATUS — aggiornato 2026-09-04, sessione #3
+# STATUS — aggiornato 2026-09-04, sessione #4
 
 ## Dove siamo
 **Le verifiche di fattibilita' sono chiuse.** llm_wiki gira su Railway con volume
 persistente, riceve documenti da fuori e li ingerisce da solo a finestra mai visibile.
 La ricerca risponde in modalita' ibrida: parole, vettori e grafo. Il server MCP, che di
 suo parla solo stdio, e' raggiungibile via HTTP su `/mcp` con un token dedicato. Nel
-progetto ci sono 25 pagine nate da tre documenti IRP reali.
+progetto ci sono 25 pagine e un grafo di 25 nodi e 83 archi, nati da tre documenti IRP.
+La skill che insegna agli agenti a usare tutto questo esiste, e ogni sua riga e' stata
+verificata contro il server vivo.
 Nessun codice Python, nessun database: il lavoro vero comincia adesso.
 
 Servizio: `llmwiki` nel progetto Railway `alluring-surprise`.
@@ -14,6 +16,12 @@ GUI (noVNC): quel dominio + `/vnc/vnc.html`, password in `VNC_PASSWORD`.
 MCP: quel dominio + `/mcp`, token in `MCP_TOKEN`.
 Progetto wiki: id `8251c3b0-2e06-4f44-a514-a949a7966535`,
 cartella `/data/project/italiantRingsidePromotion_LLMWIKI`.
+
+**Configurazione del server, da replicare identica in locale** (le chiavi le digita
+l'utente, non stanno qui): embedding `https://openrouter.ai/api/v1/embeddings`, modello
+`text-embedding-3-small`, batchSize e concurrency a 1. Chat: provider `custom` su
+`https://openrouter.ai/api/v1`, modello `anthropic/claude-sonnet-5`, `chat_completions`,
+reasoning `high`. **L'embedding e' il vincolo duro: se cambia, l'indice di S7 non serve.**
 
 ## La coda, in ordine di esecuzione
 Un solo elenco, dall'alto verso il basso. I numeri sono nomi, non posizioni: S0-S5
@@ -29,18 +37,24 @@ chiusa e da cosa dipende.
       caricate con `railway volume files upload`, aperte dal VNC.
       *Chiuso quando:* una ricerca **sul server** trova una pagina creata **in locale**,
       con `vectorHits` maggiore di zero e **senza** rigenerare l'indice.
-      *Se fallisce:* si ingerisce sul server e si paga; S8 e S10 cadono.
+      *Se fallisce:* prima di arrendersi, provare `llm_wiki_embed_page`, che ricostruisce
+      l'indice vettoriale **di una pagina alla volta** direttamente sul server: costa solo
+      embedding, non la pipeline di ingestione. Solo se non basta nemmeno quella S8 e S10 cadono.
 
 - [ ] **S8 Mappatura locale della conoscenza del business.** Installare llm_wiki sul PC.
-      **Primo controllo, dieci secondi:** nella lista dei provider c'e' una voce CLI
-      (Claude CLI / Codex CLI)? Se si', l'ingestione usa l'abbonamento e non i token, ed
-      e' tutto il senso del percorso locale. Se no, fermarsi e riparlarne.
+      **Il controllo dei dieci secondi e' gia' passato, e senza installare niente:** il
+      binario 0.6.11 contiene `claude_cli` e `codex_cli` come provider veri, con detect,
+      spawn, kill e transport dedicati. Il risparmio cercato esiste. Resta da confermarlo
+      nella GUI e da misurare se l'abbonamento regge il volume.
       **L'embedding deve essere identico a quello del server**, o l'indice non serve.
       *Chiuso quando:* tutti i documenti di `raw/` risultano ingeriti, nessuno saltato.
       *Assorbe:* la parte automatica del vecchio S2.
 
 - [ ] **S9 Verifica dell'ingestione e della qualita' in italiano.** Leggere
       `.llm-wiki/ingest-warnings.log`, `review.json` e un campione di pagine.
+      **Meta' del lavoro llm_wiki l'ha gia' fatto:** `GET /projects/current/reviews` ha
+      **8 voci aperte** che si e' scritto da solo, fra cui una `contradiction`
+      sull'ambiguita' reach vs. visualizzazioni. Quello e' l'elenco: va giudicato.
       *Chiuso quando:* esiste un elenco scritto dei problemi, nessuno e' grave, e l'utente
       ha detto se il livello dell'italiano e' accettabile.
       *E' il criterio 1 di chiusura di M0.* *Serve:* il giudizio dell'utente.
@@ -51,11 +65,6 @@ chiusa e da cosa dipende.
 - [ ] **S11 Test di collegamento dal server.** Richiamare informazioni vere via API e via
       MCP, e confrontarle con quello che si vede in locale.
       *Chiuso quando:* le stesse domande danno le stesse risposte di qua e di la'.
-
-- [ ] **S12 La nostra skill per gli agenti.** Una sola, che copre entrambi i canali:
-      `/mcp` con gli 11 strumenti per i client MCP, e le rotte HTTP per gli altri.
-      Quella ufficiale non basta: ha `BASE` cablato su `127.0.0.1`.
-      **Nessun segreto dentro: solo nomi di variabili.**
 
 - [ ] **S13 Skill su Claude Cowork e recupero reale.**
       *Chiuso quando:* una domanda in italiano posta da Cowork restituisce la pagina giusta.
@@ -121,6 +130,9 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
 - [x] Volume da 5 GB su `/data`; persistenza dimostrata riavviando il container.
 - [x] **S0b GO:** push da fuori, ingestione automatica headless, pagina verificata.
 - [x] Ricerca ibrida funzionante: parole + vettori + grafo.
+- [x] **S12 Skill `llm-wiki` per gli agenti** in `.claude/skills/llm-wiki/`: un solo file
+      che copre i due canali, con rotte e schemi letti dal codice dentro il container e
+      provati sul server vivo. Dentro solo nomi di variabili.
 - [x] **S6 MCP via HTTP:** handshake, 11 strumenti, chiamate con dati veri, 401 senza
       token, e un documento nuovo ritrovato passando da MCP.
 
@@ -129,6 +141,17 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   finito nella trascrizione della sessione #2. Non e' in git, ma va invalidato.
 - **Documenti sensibili del vault IRP** (contratti, schede atleta): restano fuori finche'
   l'utente non decide come trattarli. Finora caricati solo documenti non sensibili.
+
+## Decisioni prese in questa sessione
+- **La skill sta nel repository, non nella cartella utente:** `.claude/skills/llm-wiki/`.
+  Vale per chiunque cloni il progetto e la storia dei cambiamenti resta in git.
+- **Rotte e schemi presi dal codice dentro il container, non dalla memoria né dai
+  documenti.** STATUS e LOG si contraddicevano sul contenuto dei file: ha deciso il codice,
+  come dice `CLAUDE.md` §5.
+- **S12 anticipato a S7 e S8** perche' quei due dipendono dall'installazione locale, che
+  spetta all'utente, mentre S12 non dipendeva da nulla.
+- **S1 rimandato:** il percorso locale conviene comunque, ora che i provider CLI sono
+  confermati. Il costo su OpenRouter resta da leggere, ma non blocca piu' niente.
 
 ## Trappole da non ripetere
 - **`LLM_WIKI_API_BASE_URL` non deve contenere `/api/v1`:** il client lo aggiunge da solo.
@@ -152,3 +175,16 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   `app-state.json`, che e' configurazione. Per questo il trasferimento di S7 e' plausibile.
 - Il server **MCP usa stdio**, ma l'immagine contiene gia' l'SDK 1.29 con il trasporto
   Streamable HTTP: e' bastato un file nostro per metterlo in rete.
+- **L'API v1 espone il contenuto dei file**, contro quanto scritto nella sessione #2:
+  `files/content` risponde 200 con il markdown intero. Le nove rotte vere, i loro
+  parametri e i 5 vincoli d'uso stanno nella skill, `.claude/skills/llm-wiki/SKILL.md`:
+  non si riscrivono qui.
+- **llm_wiki tiene una coda di review sua**, gia' popolata: 8 voci aperte, tipizzate
+  `suggestion`, `missing-page`, `contradiction`. Si e' accorto da solo che il progetto
+  usa `reach` e `visualizzazioni` in modo ambiguo. E' materiale per S9.
+- **`llm_wiki_embed_page` ricostruisce l'indice vettoriale di una singola pagina**
+  (`POST /projects/{id}/pages/embed`, con `force`). E' la rete di sicurezza di S7.
+- **I provider CLI esistono nel binario 0.6.11:** `claude_cli` e `codex_cli`, con
+  `detect`, `spawn`, `kill` e transport propri. Il risparmio su cui poggia S8 e' reale.
+- **Ogni pagina ha un frontmatter YAML** con `type`, `related` e `sources`: e' il modo
+  in cui un agente segue i collegamenti e cita il documento d'origine.

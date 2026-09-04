@@ -1,5 +1,58 @@
 # LOG — registro delle azioni
 
+## 2026-09-04 — sessione #4: **S12 chiuso, la skill per gli agenti**
+**Fatto:** scritta `.claude/skills/llm-wiki/SKILL.md` (120 righe), una skill sola per i due
+canali: `/mcp` con gli 11 strumenti per i client MCP, `/api/v1` per tutto il resto.
+**Nessuna riga scritta a memoria.** Gli 11 strumenti con i loro schemi sono stati letti dal
+`tools/list` del server vivo; le nove rotte HTTP da `mcp-server/dist/src/api-client.js`
+dentro l'immagine, via `railway ssh`; poi ognuna provata con curl contro il dominio vero:
+`search` 200 (hybrid, 24 token hits e 10 vector hits), `files`, `files/content`, `graph`
+(25 nodi, 83 archi), `reviews`, `projects`, `/health` senza token, e `search` senza token
+→ 401. Nella skill solo nomi di variabili: nessun token, nessun dominio, nessun id.
+
+**Scoperto, e conta piu' della skill:**
+- **I provider CLI esistono davvero.** Nel binario 0.6.11 ci sono `claude_cli` e
+  `codex_cli` con `detect`, `spawn`, `kill` e transport dedicati. **Il controllo dei
+  dieci secondi di S8 e' passato senza installare niente:** il risparmio su cui poggia
+  tutto il percorso locale non e' un'ipotesi da forum.
+- **`llm_wiki_embed_page` / `POST /pages/embed`** ricostruisce l'indice vettoriale di una
+  singola pagina sul server. E' la rete di sicurezza di S7: se il trasferimento
+  dell'indice LanceDB fallisce, si paga solo l'embedding, non l'ingestione.
+- **Otto voci di review aperte**, scritte da llm_wiki stesso, fra cui una `contradiction`
+  sull'ambiguita' reach vs. visualizzazioni. E' meta' del lavoro di S9, gia' fatta.
+- **La configurazione del server**, letta da `app-state.json` sul volume mascherando le
+  chiavi: embedding OpenRouter `text-embedding-3-small` (batch 1, concurrency 1), chat
+  `anthropic/claude-sonnet-5` in `chat_completions` con reasoning `high`. Scritta in
+  STATUS perche' **l'installazione locale deve replicare l'embedding identico**, o
+  l'indice trasferito da S7 non serve a niente (piano tecnico §12.1).
+
+**Rotto / imprevisto:**
+- **STATUS e LOG si contraddicevano:** la sessione #2 aveva concluso che l'API v1 non
+  espone il contenuto dei file. E' falso — `GET /projects/{id}/files/content?path=...`
+  risponde 200 con il markdown intero. Ha deciso il codice, come vuole `CLAUDE.md` §5.
+- `strings` non c'e' nel container e Git Bash mangiava le virgolette dei comandi remoti:
+  entrambi aggirati con `grep -a` e comandi senza escape annidati.
+- **Python non e' installato su questa macchina** (l'alias di Windows apre lo Store).
+  Le modifiche ai documenti sono passate da Node.
+- Prima stesura di STATUS finita a 13 KB con le rotte scritte due volte, in STATUS e nella
+  skill. Tolto il duplicato da STATUS: le rotte stanno nella skill, STATUS ci rimanda.
+
+**Deciso:**
+- **S12 anticipato a S7 e S8**, che dipendono dall'installazione locale e quindi
+  dall'utente, mentre S12 non dipendeva da niente.
+- **S1 rimandato senza conseguenze:** con i provider CLI confermati, il percorso locale
+  conviene comunque. Il costo su OpenRouter va letto, ma non blocca piu' nessun task.
+- **La skill sta nel repository**, non nella cartella utente: vale per chiunque cloni il
+  progetto e i cambiamenti restano in git.
+
+**Comandi che hanno cambiato lo stato:** nessuno. Sessione di sola lettura sul server;
+l'unica scrittura e' il commit `54c7212` sul branch `feat/S12-skill-agenti`.
+
+**Prossimo passo:** l'utente installa llm_wiki sul PC replicando l'embedding
+`text-embedding-3-small` su OpenRouter, e sceglie Claude CLI come provider di chat. Poi
+S7: progetto finto, tre pagine, `railway volume files upload`, e una ricerca sul server
+che le trovi con `vectorHits` maggiore di zero senza rigenerare l'indice.
+
 ## 2026-09-04 — sessione #3: **S6 chiuso, MCP raggiungibile via HTTP**
 **Fatto:** il server MCP incluso in llm_wiki parla solo stdio. Ispezionando il container
 via `railway ssh` e' venuto fuori che dentro l'immagine c'e' gia' tutto il necessario per
