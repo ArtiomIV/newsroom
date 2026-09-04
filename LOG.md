@@ -138,6 +138,28 @@ note Windows del loro file — barre in avanti nei percorsi, due punti da codifi
 un percorso fa da id di progetto, e `curl` che in PowerShell e' un alias di
 `Invoke-WebRequest`. Servono a S8, che gira su Windows.
 
+**Sesta revisione: il resto dei loro esempi, e il multipiattaforma.** L'utente ha fatto
+notare che il progetto e' serio e non gira solo su Windows. Letto per intero il loro
+`examples.md` e il loro `api-reference.md`, ripreso quello che serviva e **verificato
+tutto quello che si poteva verificare. Tre numeri loro non tornano sulla 0.6.11:**
+1. **`POST /chat` non da' 501.** Il loro file dice "Returns 501. Don't invoke". Il nostro
+   risponde **200** con eventi, messaggio e `session_id`. Un agente che seguisse la loro
+   skill rifiuterebbe uno strumento funzionante. Regola messa nella nostra: si guarda
+   `agent.chat` nello status, non la documentazione.
+2. **Il 413 su `maxFiles` e' capovolto.** Loro scrivono "Exceed → 413", cioe' superare il
+   tetto. E' il contrario: **413 arriva quando il tetto e' troppo basso**, e `maxFiles`
+   **conta anche le cartelle**. Misurato al confine: albero di 25 file in 14 cartelle,
+   `38` → 413, `39` → 200. Non e' una dimensione di pagina, e cursore non ce n'e'.
+3. **`changedTasks` sta dentro `result`**, non in cima come nel loro esempio.
+Ripreso invece integralmente, perche' utile e assente da noi: la gestione di **piu'
+progetti** (risolvere un nome, 0/1/n corrispondenze, mai ripiegare in silenzio su
+`current`, e il fatto che leggere un id non corrente non muove la finestra dell'app), le
+**spazzate esaustive**, la panoramica da `index.md`/`overview.md`/`purpose.md`, gli
+**anti-pattern** (mai scrivere nel filesystem scavalcando il watcher) e i codici di errore
+con i tempi di attesa. La sezione sulle shell e' ora **simmetrica**: bash/zsh e PowerShell
+sulla stessa riga, con le due regole che valgono ovunque — barre in avanti nei percorsi e
+due punti codificati quando un percorso fa da id.
+
 **Deciso:** la skill resta in questo repository. Se servisse altrove, un collegamento in
 `~/.claude/skills/` costa zero e non crea una seconda copia da tenere allineata.
 

@@ -228,6 +228,13 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
 - **`llm_wiki_status` e' lo strumento di diagnosi:** riporta `enabled`, `mcpEnabled`,
   `authRequired`, `allowUnauthenticated`, `tokenSource`, `allowLanAccess`, versione e
   progetti. Sul server: tutto acceso, `tokenSource: env`, `allowUnauthenticated: false`.
+- **`maxFiles` conta anche le cartelle, e sotto il totale l'API risponde 413 invece di
+  troncare.** Misurato: albero di 25 file in 14 cartelle, `maxFiles=38` da' 413, `39` da'
+  200. Non e' una dimensione di pagina e non serve a paginare: non esiste cursore.
+- **`POST /chat` funziona sulla 0.6.11 e risponde 200**, con eventi, messaggio e
+  `session_id`. La documentazione ufficiale dice ancora 501: e' ferma a prima.
+- **`rescan` mette `changedTasks` dentro `result`**, non in cima, ed e' vuoto sia quando
+  non e' cambiato niente sia quando i filtri di Source Watch escludono i file aggiunti.
 - **Il punteggio della ricerca ibrida e' RRF con k=60**, verificato al decimale: un
   `0.032787` e' `2/61`, cioe' primo posto in entrambe le liste; `0.015625` e' `1/64`,
   quarto in una sola. I valori sono minuscoli per costruzione: **conta il divario, non la
