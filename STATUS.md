@@ -154,6 +154,10 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   confermati. Il costo su OpenRouter resta da leggere, ma non blocca piu' niente.
 
 ## Trappole da non ripetere
+- **`.env` non viene caricato da solo.** Se `LLM_WIKI_BASE_URL` e `MCP_TOKEN` non sono
+  nell'ambiente del processo che lancia il client, `.mcp.json` resta letterale e la
+  connessione fallisce con un `401` che sembra un token sbagliato. Il caricatore
+  PowerShell provato sta nella skill, §1.
 - **`LLM_WIKI_API_BASE_URL` non deve contenere `/api/v1`:** il client lo aggiunge da solo.
 - **Modello non configurato = guasto identico a una WebView morta.** Il rescan risponde
   `ok: true` con la coda vuota e i log non mostrano errori.
@@ -186,5 +190,8 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
   (`POST /projects/{id}/pages/embed`, con `force`). E' la rete di sicurezza di S7.
 - **I provider CLI esistono nel binario 0.6.11:** `claude_cli` e `codex_cli`, con
   `detect`, `spawn`, `kill` e transport propri. Il risparmio su cui poggia S8 e' reale.
+- **`.mcp.json` espande le variabili d'ambiente al momento della connessione**, nell'URL
+  e negli header. Provato con uno scope `local` temporaneo: `✔ Connected` con l'URL
+  ancora scritto `${LLM_WIKI_BASE_URL}/mcp`. E' cio' che rende versionabile il file.
 - **Ogni pagina ha un frontmatter YAML** con `type`, `related` e `sources`: e' il modo
   in cui un agente segue i collegamenti e cita il documento d'origine.
