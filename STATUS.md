@@ -137,6 +137,9 @@ girare con l'**abbonamento OAuth di Claude**, cioe' che il risparmio cercato con
       client e **cosa `tools/list` non dice**; non ripete gli strumenti, che il client
       scopre da solo e aggiornati.
       **Universale:** nessun riferimento a questo progetto dentro, cosi' e' portabile.
+      Copre **tutti e due i casi di collegamento**: HTTP verso il nostro ponte remoto, e
+      **stdio verso un'app installata sul PC**, che serve a S8 — l'app in locale non
+      espone MCP su HTTP, quel ponte lo abbiamo scritto noi.
       Divisa in due file sull'esempio di quella ufficiale: `SKILL.md` per l'agente e
       `api-reference.md`, letto solo da chi lavora via HTTP.
       **Prova completa:** `claude -p --mcp-config .mcp.json --strict-mcp-config` ha
