@@ -13,8 +13,13 @@ API and a bundled MCP server, so an agent can search it, read it and feed it.
 full JSON schemas, always current — the upstream README, by comparison, documents ten tools
 while version 0.6.11 ships eleven. What follows is what the handshake cannot tell you.
 
-Full HTTP endpoint contract: **`api-reference.md`**, next to this file. Read it only when
-working over HTTP; over MCP the schemas already say everything about call shape.
+Two companion files sit next to this one. Read them when the task calls for it, not by
+default:
+
+- **`examples.md`** — how to turn a question into calls, **how to read the scores**, and
+  the traps in the answers. Read it before answering a question from the wiki.
+- **`api-reference.md`** — the full HTTP endpoint contract. Read it only when working over
+  HTTP; over MCP the tool schemas already describe every call shape.
 
 ---
 
