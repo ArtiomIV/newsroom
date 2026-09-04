@@ -40,8 +40,34 @@ valgono in locale senza riprovarli. Il README avverte che la portable **usa comu
 cartella dati normale dell'applicazione**, cioe' `%APPDATA%`: spostare la cartella non
 perde il registro dei progetti.
 
-**Prossimo passo:** l'installazione locale, che e' dell'utente. Poi la seconda meta' di S7:
-indice costruito sul PC, trasferito, e una ricerca sul server con `vectorHits` sopra zero.
+**Chiusura, con l'utente che sta configurando il progetto locale.** Verificato prima che lo
+creasse che la cartella di progetto **non contiene percorsi assoluti**: `project.json` ha
+solo `id` e `createdAt`, `file-snapshot.json` indicizza per percorso relativo con hash e
+dimensione, e sotto `lancedb/` c'e' una sola tabella, `wiki_chunks_v2.lance`. Quindi il
+percorso locale e' libero. **Consigliato pero' di tenere il progetto fuori dal repository:**
+`raw/` conterra' materiale di terzi e in parte riservato, e tenerlo fuori toglie il rischio
+invece di affidarlo a una riga di `.gitignore`; in piu' l'app scrive di continuo dentro
+`.llm-wiki/`. Le pagine si versionano dopo, con l'`export_wiki.py` gia' previsto dal piano.
+Proposto il nome `italian-ringside-promotion`, da confermare: **il nome della cartella
+diventa il nome del progetto e viaggia fino al server**, quindi si sceglie ora.
+Segnalato un rischio da misurare in S7: `file-snapshot.json` registra `mtimeMs`, che
+l'upload cambia. Se dopo il trasferimento l'app ri-ingerisse tutto, la causa e' quella e
+costa token — ma ci sono anche gli hash, quindi probabilmente vince il contenuto.
+
+**Riscritto `STATUS.md` per intero:** era arrivato a 273 righe. Le rotte e le regole d'uso
+di llm_wiki sono state tolte perche' ora vivono nella skill, e riscriverle in due posti e'
+esattamente cio' che `CLAUDE.md` vieta.
+
+**Rotto / imprevisto:** `railway ssh` ha smesso di funzionare a meta' sessione —
+`Could not resolve hostname ssh.railway.com`, DNS locale. Il server stava benissimo
+(`/health` 200). Aggirato passando dall'API del volume, che e' un'altra strada:
+`railway volume files list` e `download` hanno dato le stesse informazioni.
+
+**Prossimo passo:** l'utente finisce di configurare llm_wiki in locale. Poi, in ordine:
+confermare nella GUI che il provider **Claude CLI** ci sia davvero; verificare il
+collegamento MCP locale via stdio con il percorso reale dell'eseguibile; e chiudere la
+seconda meta' di S7 — indice costruito sul PC, trasferito sul volume, e una ricerca **sul
+server** che lo usi con `vectorHits` sopra zero senza rigenerarlo.
 
 ## 2026-09-04 — sessione #4: **S12 chiuso, la skill per gli agenti**
 **Fatto:** scritta `.claude/skills/llm-wiki/SKILL.md` (120 righe), una skill sola per i due
