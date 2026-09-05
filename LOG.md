@@ -1,5 +1,83 @@
 # LOG — registro delle azioni
 
+## 2026-09-05 — sessione #5, coda: **prima ingestione vera, S7/S10/S11 chiusi**
+**Fatto:** trovata l'installazione locale gia' fatta dall'utente e mai registrata in
+`STATUS.md`: app portable in `06_Personale/LLM-Wiki-0.6.11-windows-x64-portable/`, progetto
+creato fuori dal repository, embedding identico al server. **Aperto il canale MCP locale
+via stdio** (`mcp-server/dist/src/index.js`, token da `.env`, config fuori dal repo):
+`llm_wiki_status` risponde v0.6.11, 11 strumenti, autenticato.
+**Prima ingestione vera:** `Presentazione IRP 2025.pdf` (2,7 MB) depositato in
+`raw/sources/` e innescato via MCP → **da 3 a 18 pagine**, 9 entita', 2 progetti, 3
+concetti, 1 sorgente, 16 immagini estratte. Ricerca ibrida in locale: 18 token hits, 10
+vector hits. Il **business plan e' stato tenuto fuori**, in attesa di una decisione.
+
+**S7 chiuso.** Cartella caricata sul volume (96 file, 26 MB, 8,5 secondi), progetto aperto
+dal VNC dall'utente. Ricerca **sul server**: stessi 10 risultati, stessi punteggi, **10
+vector hits**. L'indice LanceDB sopravvive al trasferimento e **l'id del progetto viaggia
+dentro la cartella** (`project.json`), quindi il server lo registra con lo stesso id.
+**Nessuna ri-ingestione:** il rischio `mtimeMs` non si e' materializzato, vincono gli hash.
+Chiusi con lo stesso passaggio anche **S10** e **S11**.
+
+**Sostituzione del progetto sul server, provata davvero:** cancellata la cartella remota
+(dall'utente, dalla console del container) e ricaricata quella locale. **L'app riprende
+senza riavvio** — 18 pagine, ricerca ibrida sana — perche' rilegge i file dal disco a ogni
+richiesta. Con la cartella cancellata continuava a elencare il progetto ma rispondeva
+`400 Failed to resolve project path`: registro in memoria, contenuti su disco.
+
+**Rotto / imprevisto — cinque scoperte, tutte pagate una volta:**
+1. **L'ingestione gira solo sul progetto attivo.** Provato due volte con due documenti
+   diversi sul progetto non attivo: il `rescan` rileva il file, lo **registra in
+   `file-snapshot.json`** e non lo ingerisce mai, senza un errore da nessuna parte. Il
+   documento resta bruciato: un secondo rescan risponde `changedTasks: 0`. Controllo sullo
+   stesso file nel progetto attivo: pagina creata. La variabile e' solo quella.
+2. **`POST /clip` con `projectPath` di un progetto non attivo non scrive niente**, e
+   risponde `200` con un percorso plausibile. Lo stesso documento senza `projectPath` e'
+   stato ingerito nel progetto attivo in un minuto.
+3. **Le impostazioni per progetto non viaggiano con la cartella.** `projectOutputLanguages`,
+   `sourceWatchConfig` e `projectLlmOverrides` vivono in `app-state.json` per id di
+   progetto. Sul server il nostro progetto non compariva in nessuna delle tre: risultato,
+   **due pagine scritte in francese**, una delle quali giudica l'italiano dell'originale
+   "pieno di errori di francese". L'`outputLanguage` globale (che era "Italian") **non fa
+   da ripiego**. Secondo sintomo indipendente: il `rescan` mirato rispondeva
+   `changedTasks: 0` perche' non aveva regole di sorveglianza.
+4. **`railway volume files upload` unisce, non rispecchia.** Le pagine presenti solo sul
+   server sopravvivono a un nuovo caricamento: per sostituire davvero si cancella prima.
+5. **Il CLI di Railway rifiuta le cancellazioni a un agente** (*"Refusing: agents cannot
+   delete files"*), e nessuna regola di permesso lo aggira. Via alternativa: `rm -rf` dalla
+   console del container.
+Minori: `railway` e' un binario Windows e vuole percorsi `C:/…`; `railway ssh` chiede
+l'autenticazione d'account e il token di progetto non basta; i log del servizio sono
+sommersi da `[memory] container total` e non servono a diagnosticare l'ingestione.
+
+**Chiarito `llm_wiki_set_project`**, leggendo `project-binding.js`: **non cambia il
+progetto aperto nell'app**. Fissa la sessione MCP su un progetto e da quel momento
+**rifiuta** ogni altro id con un errore esplicito. Serve a restringere un agente, non a
+spostare la vista. Corretta un'affermazione sbagliata data all'utente poco prima.
+
+**Trovata la leva per il multiprogetto:** il progetto attivo e' deciso da **`lastProject`**
+in `app-state.json`. Cambiarlo da fuori significa riscrivere quel file sul volume e
+riavviare il servizio. E' l'unica via all'ingestione multiprogetto senza forkare l'app.
+
+**Comandi che hanno cambiato lo stato:**
+- `railway volume files --volume llmwiki-volume-WiXM upload <cartella locale> /data/project/italianRingsidePromotion_LLMWIKI` (due volte: primo caricamento e sostituzione)
+- upload di due documenti di prova in `/data/project/italiantRingsidePromotion_LLMWIKI/raw/sources/` (mai ingeriti, restano li')
+- `rm -rf /data/project/italianRingsidePromotion_LLMWIKI` — eseguito **dall'utente** dalla console del container, prima della sostituzione
+- `POST /clip` due volte sul server (uno perso, uno ingerito nel progetto attivo)
+- `POST /projects/<id>/sources/rescan` su entrambi i progetti
+- creato `.claude/settings.json` con la regola `Bash(railway volume files:*)`
+
+**Deciso:**
+- **Si ingerisce in locale e si carica sul server.** In locale il provider e'
+  `claude-code-cli`: la scrittura delle pagine passa dall'abbonamento e su OpenRouter si
+  paga solo l'embedding. Il server resta un lettore per gli agenti.
+- **La vecchia wiki di prova si tiene** come archivio invece di cancellarla: risponde bene,
+  pesa 1,3 MB e le due convivono senza disturbarsi.
+- **Niente fork dell'app** per l'ingestione multiprogetto.
+
+**Prossimo passo:** decidere con l'utente quali documenti entrano in S8 (e se il business
+plan e' fra questi), ingerirli in locale, poi cancellare e ricaricare la cartella sul
+server. In parallelo S14, il secondo progetto per la palestra, da creare dalla GUI.
+
 ## 2026-09-05 — sessione #4, coda: **S7 per meta', senza installare niente**
 **Fatto:** verificato il presupposto su cui poggiava S7 e che nessuno aveva mai provato.
 `railway volume files upload` **esiste** e accetta una cartella, non solo un file (l'opzione
