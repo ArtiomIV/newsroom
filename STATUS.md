@@ -128,6 +128,34 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
       perche' in locale risponde `404`. Non si fa. Serve un progetto di prova sul server
       prima del prossimo sondaggio di una rotta che scrive.
 
+## Le due cose che solo il fork puo' dare — decise il 2026-09-09
+
+Sono i due anelli che oggi rompono il ciclo di auto-miglioramento. **Entrambe si risolvono
+forkando l'app**, e fino ad allora restano a carico di una persona o dei nostri script.
+
+- [ ] **S23 Risolvere le segnalazioni da fuori.** Un agente **legge** le segnalazioni
+      (`llm_wiki_reviews`, `GET /reviews`) ma **non puo' chiuderle**: `reviews` risponde
+      `200` e qualunque rotta sopra risponde `404`; i tre bottoni — *Deep Research*,
+      *Create Page*, *Skip* — vivono solo nella GUI. Stessa cosa per le **domande**: il
+      modello non le chiude mai da solo, e un agente non ha come farlo.
+      *Fino al fork:* le chiude una persona, o uno script nostro che scrive il markdown.
+
+- [ ] **S24 Lanciare il Wiki Lint da fuori.** **Secondo l'utente il Lint i doppioni li
+      vede.** Io ho misurato solo che **l'API delle segnalazioni non li espone**: zero voci
+      di tipo `duplicate`, anche nella sessione #6 quando ce n'erano quattro vere. Le due
+      cose stanno insieme se il Lint ha un pannello suo nella GUI, separato da `review.json`
+      — **da verificare guardando il pannello**, non da dedurre.
+      Oggi il Lint **parte da solo** e non si puo' invocare: serve renderlo **lanciabile**,
+      cosi' che il Curatore lo esegua dopo ogni ingestione e legga cosa ha trovato.
+      *Attenzione:* il Lint **crea e cancella pagine da solo** e **scioglie i collegamenti**
+      quando una pagina sparisce. Renderlo lanciabile significa anche poterlo eseguire
+      **quando decidiamo noi**, invece di subirlo.
+
+**Conseguenza sull'architettura degli agenti:** finche' S23 e S24 non ci sono, il Curatore
+notturno **puo' solo aggiungere fatti con la fonte, mai cambiarne di esistenti**, e i
+controlli d'integrita' restano script nostri. E' la limitazione che rende il sistema sicuro
+da lasciare acceso.
+
 ## La coda, in ordine di esecuzione
 - [x] **S8 Ingestione dei documenti in locale — CHIUSO.** Otto documenti, 76 pagine,
       riordino fatto, immagini tolte, cartella sul server, verifica passata.
@@ -622,6 +650,9 @@ due in questa.
 - **Strumenti MCP nostri accanto agli ufficiali**, senza fork: un `deposita_documento` che
   chiama `POST /clip`, che fra gli 11 manca. *Quando:* se agli agenti serve scrivere.
 - **Server MCP dentro l'app (fork).** *Quando:* mai, salvo che l'SDK sparisca dall'immagine.
+  **Il fork ha pero' una ragione nuova e piu' forte, decisa il 2026-09-09:** S23 e S24,
+  cioe' risolvere le segnalazioni e lanciare il Lint da fuori. Non e' piu' una comodita' sul
+  trasporto MCP: sono i due anelli che chiudono il ciclo di auto-miglioramento.
 - **Bridging Cloudflare.** *Quando:* solo se servisse esporre l'app locale durante S8.
 - **Localizzazione.** La leva sono `purpose.md` e `schema.md`, non il codice.
   *Quando:* mai, salvo deriva vera verso l'inglese sui volumi.

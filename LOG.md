@@ -74,6 +74,17 @@ sul server**, differenza non spiegata.
 - **Si ripulisce col trasferimento atomico, non a mano:** cancellare pagine lascerebbe
   vettori orfani, cosa mai verificata.
 
+
+**Deciso con l'utente, e cambia la valutazione del fork.** I due anelli che rompono il ciclo
+di auto-miglioramento — **un agente legge le segnalazioni e le domande ma non puo' chiuderle**
+(S23), e **il Wiki Lint non e' lanciabile da fuori** (S24) — si risolvono **forkando l'app**.
+Finora il fork era in standby con la nota *"quando: mai"*; ora ha una ragione strutturale.
+L'utente riferisce che **il Lint i doppioni li vede**: io avevo misurato solo che l'API delle
+segnalazioni non li espone, ed e' compatibile se il Lint ha un pannello suo. **Da verificare
+guardando il pannello, non da dedurre.**
+Fino al fork il Curatore notturno **puo' solo aggiungere fatti con la fonte, mai cambiarne di
+esistenti**, e i controlli d'integrita' restano script nostri.
+
 **Prossimo passo:** S17 (ripulire NB), S19 (regola su IRP), S20 (chiudere le domande),
 S21 (ritrasferire IRP sul server).
 
