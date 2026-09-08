@@ -65,9 +65,19 @@ function touch(sessionId) {
   }, IDLE_TIMEOUT_MS);
 }
 
-function authorized(req) {
+// Two header names for one secret. Some clients reserve `Authorization` for their own
+// OAuth flow and refuse to let the user set it, which would lock them out of a server
+// that accepts nothing else. `X-MCP-Token` is the way in for those clients. The token
+// never goes in the URL: nginx logs URLs, and a logged token is a leaked token.
+function presentedToken(req) {
+  const custom = req.headers["x-mcp-token"];
+  if (typeof custom === "string" && custom !== "") return custom;
   const header = req.headers.authorization ?? "";
-  const given = Buffer.from(header.replace(/^Bearer\s+/i, ""));
+  return header.replace(/^Bearer\s+/i, "");
+}
+
+function authorized(req) {
+  const given = Buffer.from(presentedToken(req));
   const expected = Buffer.from(MCP_TOKEN);
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
