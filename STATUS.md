@@ -64,6 +64,21 @@ ricerche identiche fino alla quinta cifra decimale, **zero segnalazioni** e ness
 ingestione partita dagli otto PDF.
 
 ## Riferimenti
+**Due repository, e la separazione e' voluta:**
+- **`ArtiomIV/newsroom` — PRIVATO.** Questo progetto. Contiene materiale commerciale della
+  promotion (sponsor, prezzi, visura, record degli atleti): **non diventa pubblico.**
+  Branch `main` e `dev`, nati identici il 2026-09-08.
+- **`ArtiomIV/llm-wiki-skill` — pubblico.** Solo i tre file della skill piu' un README.
+  Serve perche' gli agenti possano scaricarla senza credenziali. **Regola: li' dentro non
+  entra mai nulla di specifico del progetto** — ne' dominio, ne' id, ne' nomi. Verificato
+  prima di pubblicare: zero riscontri su dominio, id dei progetti, nomi, VNC.
+  Si aggiorna copiando i file da `.claude/skills/llm-wiki/`, che resta la fonte.
+
+**Attenzione se un giorno si pensasse di rendere pubblico `newsroom`:** il dominio del
+server e' nella storia di git (`LOG.md`, `STATUS.md`), e i file tracciati contengono **34
+riscontri di materiale di terzi** (18 in STATUS, 12 in LOG, 4 nel piano tecnico). Andrebbe
+riscritta la storia, e resterebbe comunque il contenuto.
+
 Servizio `llmwiki` nel progetto Railway `alluring-surprise`, volume `llmwiki-volume-WiXM`
 su `/data`. Dominio, password VNC e token in `.env`, fuori da git.
 **Progetto buono:** `italianRingsidePromotion_LLMWIKI`, id

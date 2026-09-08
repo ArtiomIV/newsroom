@@ -1,5 +1,38 @@
 # LOG — registro delle azioni
 
+## 2026-09-08 — sessione #8, coda: **su GitHub, con due repository invece di uno**
+**Fatto:** creato **`ArtiomIV/newsroom`, privato**, con `main` e `dev` nati identici sul
+commit `c4594b6`. Prima del push ho **scandagliato tutti i commit della storia**, non i soli
+file correnti: nessun segreto ad alta entropia (chiavi `sk-`, token GitHub, JWT, chiavi
+private), nessuna assegnazione con valore — gli unici riscontri su `TOKEN`/`SECRET` sono in
+`mcp_http.mjs` e leggono da `process.env`. `.env` non e' mai stato tracciato. Tolto un file
+spurio chiamato `-`, residuo di un mio `download … -`.
+
+**Chiesto di rendere il repository pubblico**, perche' altrimenti gli agenti non possono
+scaricare la skill. **Mi sono fermato**, come prescrive CLAUDE.md §8 e §10, e ho misurato
+cosa sarebbe uscito: **34 riscontri di materiale commerciale di terzi** nei file tracciati —
+18 in `STATUS.md`, 12 in `LOG.md`, 4 nel piano tecnico: sponsor, prezzo del biglietto,
+visura e sede legale, pitch del casino, record degli atleti. Piu' dominio del server ed
+endpoint noVNC indicizzabili, con `allowLanAccess` acceso e un desktop interattivo dietro.
+
+**Deciso con l'utente: due repository.** `newsroom` resta privato; la skill va in
+**`ArtiomIV/llm-wiki-skill`, pubblico**, con dentro **solo** `SKILL.md`, `api-reference.md`,
+`examples.md` e un README. Verificato prima di pubblicare: zero riscontri su dominio, id dei
+progetti, nomi delle persone, VNC, chiavi. **E' l'unica parte che a un agente serve
+davvero**, e non porta con se' niente della promotion.
+`git clone https://github.com/ArtiomIV/llm-wiki-skill ~/.claude/skills/llm-wiki`
+
+**Regola che ne discende:** la fonte della skill resta `.claude/skills/llm-wiki/` dentro
+`newsroom`; il repository pubblico si aggiorna copiando quei file. **Li' dentro non entra
+mai nulla di specifico del progetto.**
+
+**Da decidere:** CLAUDE.md §8 dice *"non pubblicarne parti altrove"*. La decisione di oggi la
+rispetta nella sostanza — non e' uscito nulla del progetto — ma la lettera va aggiornata.
+Serve una riga dell'utente.
+
+**Prossimo passo:** collegare Cowork con la skill e provare una domanda contro il server.
+Poi S9.
+
 ## 2026-09-08 — sessione #8, seconda meta': **il trasferimento, e il danno che i conteggi non vedevano**
 **Correzione della voce qui sotto:** a meta' sessione avevo dichiarato **S8.6 passata**. Non
 lo era. Sul server c'erano **12 pagine su 73**, e le ricerche sembravano identiche solo
