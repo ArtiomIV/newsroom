@@ -1,5 +1,82 @@
 # LOG — registro delle azioni
 
+## 2026-09-09 — sessione #9: **come si aggiorna la wiki**, misurato su un progetto nuovo
+**Fatto:** costruito un banco di prova vero. Il progetto **NewBoxe 2010** in locale aveva
+`purpose.md` e `schema.md` **vuoti, i modelli di serie**. Ci ho scritto le regole gia'
+dimostrate su IRP — forma breve dei collegamenti, `related` in linea, ciclo di vita di una
+domanda — piu' **una regola nuova, anti-doppione**, scritta con enfasi e con l'esempio
+sbagliato accanto a quello giusto.
+
+**Prima ingestione**, la presentazione istituzionale di gennaio: **20 pagine**, 17 nodi,
+39 archi. Le **78** wikilink scritte dal modello **tutte in forma breve**; le 17 in forma
+lunga stanno **solo in `index.md`, che scrive l'app**. `related` sempre in linea.
+
+**Seconda ingestione**, un documento correttivo che toccava entita', date, numeri e
+collegamenti. **Risultato: zero doppioni.** Le pagine esistenti sono state **aggiornate** —
+`sources` con entrambi i documenti, `related` esteso, il dato vecchio dichiarato superato
+(*"non e' piu' da usare"*). Le 4 pagine nuove erano entita' che davvero non esistevano.
+Grafo da 39 a **77 archi**. Non richiesto, il modello ha pure annotato che un palmares
+veniva da un'autodichiarazione e *"per l'uso in pubblico e' opportuno verificare con fonte
+esterna"*: la regola editoriale applicata da sola.
+**Confronto:** su IRP, senza quella regola, la stessa mossa aveva prodotto 5 pagine nuove e
+**due coppie di doppioni** (sessione #6).
+
+**Terza prova: ri-ingerire il documento vecchio cancella gli aggiornamenti?** No.
+Sostituita la presentazione con una **revisione precedente**, stesso nome: la pagina e' stata
+riscritta ma il dato di settembre e' **sopravvissuto**, e quello di gennaio integrato come
+storico. **Regge perche' i dati portano la data.**
+
+**Correzione di un'affermazione mia, la piu' importante della sessione.** Avevo detto che la
+decisione fra aggiornare e duplicare **la prende il codice** e che nessuna regola in
+`purpose.md` poteva cambiarla. **Era sbagliato.** Il codice decide solo *quando* rileggere un
+documento; a decidere se aggiornare o duplicare e' il **modello**, e la regola lo governa.
+
+**S18 chiuso: `/clip` deposita ma non aggiorna.** Il file resta in `raw/sources/`, quindi il
+meccanismo esiste — ma **il nome lo sceglie l'app e non lo riusa mai**: tre clip con lo
+stesso titolo nello stesso giorno hanno dato `t-20260908.md`, `-2`, `-3`. Un agente remoto
+puo' usare **solo** la strada del documento nuovo datato; **far dimenticare un dato alla wiki
+richiede accesso al disco**. Scoperto anche che **`/clip` risponde `404` in locale e `200`
+sul server**, differenza non spiegata.
+
+**Rotto / colpa mia, due cose:**
+- **Ho sondato `/clip` in produzione.** In locale rispondeva `404` e invece di fermarmi ho
+  usato la wiki IRP vera. Le tre prove **sono state ingerite**: 79 pagine invece di 76, piu'
+  `index.md` e `log.md` riscritti. Danno contenuto — nessuna pagina reale toccata, e le
+  spurie citano solo se stesse (312 archi = 309 + 3) — ma e' un errore di metodo: **una rotta
+  che scrive si prova su un progetto sacrificabile.**
+- **Il documento correttivo su NB l'ho scritto io con dati verosimili ma falsi** (data del
+  19 settembre, Antenna Tre, Luca Bortolato, 140 iscritti, Preganziol). Sono finiti nelle
+  pagine **con date e fonti**, quindi indistinguibili dai dati veri. Vanno tolti ripristinando
+  l'istantanea presa prima del test. Il palmares di Stecca invece e' reale.
+
+**Scoperto:**
+- **Due livelli di rilevamento**: `file-snapshot.json` (md5) guarda i byte, `ingest-cache.json`
+  (sha256) guarda **il contenuto estratto** e tiene `filesWritten`. Cambiare i byte senza
+  cambiare il testo da *"Skipped (unchanged)"*. **Risalvare un PDF non fa ripartire nulla.**
+- **Il modello non chiude le domande** che hanno ricevuto risposta: tre query aperte con
+  dentro la risposta e la frase *"Perche' tenerla aperta"*.
+- **L'app non segnala i doppioni**, mai.
+- **`index.md` lo scrive l'app con la forma lunga dei collegamenti**, che non risolve. Non e'
+  correggibile da `schema.md`.
+
+**Comandi che hanno cambiato lo stato:**
+- scritti `purpose.md` e `schema.md` del progetto NB
+- copiata la presentazione NB in `raw/sources/`, poi il documento correttivo, poi una
+  revisione precedente sotto lo stesso nome — tre ingestioni
+- `POST /clip` **tre volte sul server**, in produzione: file spuri `t-20260908*.md`
+- istantanea `01_NewBoxe 2010/_istantanee/2026-09-09_nb-prima-del-correttivo.tar.gz`
+
+**Deciso:**
+- **La regola anti-doppione va in `purpose.md` di ogni progetto**, con l'esempio sbagliato
+  accanto a quello giusto. E' la leva, non un consiglio.
+- **Ogni dato depositato porta la sua data**, non solo quella del deposito.
+- **Non si sondano rotte che scrivono su un progetto vero.**
+- **Si ripulisce col trasferimento atomico, non a mano:** cancellare pagine lascerebbe
+  vettori orfani, cosa mai verificata.
+
+**Prossimo passo:** S17 (ripulire NB), S19 (regola su IRP), S20 (chiudere le domande),
+S21 (ritrasferire IRP sul server).
+
 ## 2026-09-08 — sessione #8, coda: **far entrare Cowork senza costruire OAuth**
 **Fatto:** Cowork riserva `Authorization` al proprio flusso OAuth e non lo lascia scrivere.
 Prima di toccare codice ho **misurato** cosa vede un client OAuth del nostro server: tutti e

@@ -92,6 +92,42 @@ Tenuta come archivio: risponde bene e non da' fastidio.
 `https://openrouter.ai/api/v1/embeddings`, `text-embedding-3-small`, batchSize e
 concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 
+## Da chiudere subito — buchi aperti la notte del 2026-09-09
+
+- [ ] **S17 Ripulire NB dai dati inventati durante il test.** Il documento correttivo
+      `raw/sources/2026-09-09_R1_Aggiornamento-NewBoxe2010.md` **l'ho scritto io con dati
+      verosimili ma falsi** (data 19 settembre, Antenna Tre, Luca Bortolato, 140 iscritti,
+      Preganziol, presenza di Stecca confermata). Sono finiti nelle pagine **con date e
+      fonti**, quindi indistinguibili dai dati veri. **Il palmares di Stecca invece e' reale.**
+      *Come:* ripristinare l'istantanea
+      `01_NewBoxe 2010/_istantanee/2026-09-09_nb-prima-del-correttivo.tar.gz`, che contiene
+      gia' il `purpose.md` e lo `schema.md` buoni e le 20 pagine dalla presentazione vera.
+      Toglie anche l'inquinamento della revisione R1.1 caricata sotto il nome R2.
+      *Chiuso quando:* nessuna pagina NB cita `2026-09-09_R1_Aggiornamento`.
+
+- [ ] **S19 Copiare la regola anti-doppione su IRP.** Oggi vive solo in `purpose.md` di NB,
+      ed e' **la leva misurata**: con la regola, due ingestioni e zero doppioni; senza (IRP,
+      sessione #6) un documento correttivo ha prodotto 5 pagine nuove e **due coppie di
+      doppioni**. Vale per le ingestioni future, quindi **non serve ri-ingerire**.
+      Va copiata anche la sezione di `schema.md` *Una pagina per soggetto*.
+
+- [ ] **S20 Chiudere le domande che hanno gia' risposta.** Su NB tre query hanno ricevuto
+      la risposta e sono rimaste aperte, con una sezione *"Perche' tenerla aperta"*.
+      **L'app non le chiude mai da sola.** Da verificare anche su IRP.
+
+- [ ] **S21 Ritrasferire IRP sul server.** Le tre pagine spurie `t-20260908*.md` nate dal
+      mio sondaggio di `/clip` sono state ingerite: **79 pagine invece di 76**, piu' `index.md`
+      e `log.md` riscritti. Le pagine vere non sono state toccate e le spurie citano solo
+      se stesse (312 archi = 309 + 3). *Si ripulisce col trasferimento atomico*, non a mano:
+      cancellare le pagine lascerebbe **vettori orfani** nell'indice, cosa mai verificata.
+      L'archivio `irp.tar.gz` e' gia' pronto e il locale non e' cambiato — stesso hash
+      `de4b2524…10331`.
+      *Chiuso quando:* 76 pagine, dimensioni identiche file per file, 309 archi.
+
+- [ ] **S22 Un progetto sacrificabile sul server.** Ho sondato `/clip` **in produzione**
+      perche' in locale risponde `404`. Non si fa. Serve un progetto di prova sul server
+      prima del prossimo sondaggio di una rotta che scrive.
+
 ## La coda, in ordine di esecuzione
 - [x] **S8 Ingestione dei documenti in locale — CHIUSO.** Otto documenti, 76 pagine,
       riordino fatto, immagini tolte, cartella sul server, verifica passata.
@@ -309,6 +345,56 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 - **La regola in `.claude/settings.json` e' ignorata** finche' la cartella non e' fidata:
   va aperto Claude Code qui in modo interattivo una volta.
 - **`/data/progetto`**, cartella vuota dalla sessione #2, e' ancora sul volume.
+
+## Come si aggiorna la wiki — le quattro strade, misurate il 2026-09-09
+
+**Correzione a quanto avevo scritto prima:** avevo detto che la decisione fra *aggiornare* e
+*duplicare* la prende il codice, e che una regola in `purpose.md` non poteva cambiarla.
+**Era sbagliato.** Il livello meccanico decide solo *quando* rileggere un documento; a
+decidere se aggiornare o duplicare e' **il modello**, e la regola scritta in `purpose.md`
+lo governa. Provato su NB: due ingestioni, **zero doppioni**.
+
+| Strada | Come | Effetto misurato | Serve per |
+|---|---|---|---|
+| **A. Documento nuovo datato** in `raw/sources/` | si copia un file, l'app ingerisce | **fonde** nelle pagine esistenti, tiene il dato nuovo come corrente e degrada il vecchio a storico, zero doppioni | l'aggiornamento normale |
+| **B. Si modifica il sorgente** e si rilancia il rescan | stesso nome, contenuto diverso | **riscrive** le pagine legate a quel file — **unico modo di far sparire un dato** | correggere un errore |
+| **C. `POST /clip`** | chiamata di rete | deposita un file **e non lo riusa mai** | agenti senza accesso al disco |
+| **D. Markdown + `embed_page`** | si scrive la pagina e si reindicizza | chirurgica, costa solo l'embedding | una riga da correggere |
+
+**Le tre condizioni che rendono sicure tutte le strade:** la regola anti-doppione in
+`purpose.md` scritta **con enfasi**; **ogni dato porta la sua data**; i nostri documenti
+hanno **nome stabile** con la revisione dentro, quelli esterni no.
+
+### S18 — CHIUSO: `/clip` deposita ma non aggiorna
+Il file resta in `raw/sources/`, quindi il meccanismo esiste. **Ma il nome lo sceglie l'app**
+e non lo riusa mai: tre clip con lo **stesso titolo** nello stesso giorno hanno prodotto
+`t-20260908.md`, `t-20260908-2.md`, `t-20260908-3.md`. **Conseguenza:** un agente remoto puo'
+usare solo la strada A, mai la B. **Far dimenticare qualcosa alla wiki richiede accesso al
+disco.**
+**`/clip` risponde `404` in locale e `200` sul server** — differenza non spiegata,
+probabilmente un'impostazione.
+
+### Due livelli di rilevamento delle modifiche
+- **`file-snapshot.json`** (md5) guarda **i byte del file**;
+- **`ingest-cache.json`** (sha256) guarda **il contenuto estratto**, e tiene `filesWritten`,
+  l'elenco delle pagine che quel sorgente ha prodotto.
+
+Cambiare i byte senza cambiare il testo estratto da *"Skipped (unchanged)"*: risalvare o
+riesportare un PDF **non** fa ripartire l'ingestione. E' una protezione, non un difetto.
+
+### Ri-ingerire una revisione vecchia non azzera i dati nuovi
+Sostituito il sorgente con una revisione **precedente**, stesso nome: la pagina e' stata
+riscritta ma il dato di settembre e' **sopravvissuto**, e quello di gennaio e' stato
+integrato come storico (*"163 iscritti — superato dall'aggiornamento del 2026-09-09"*).
+Regge **perche' i dati portano la data**.
+
+### Cosa il modello NON fa, e va controllato da fuori
+- **Non chiude le domande** che hanno ricevuto risposta.
+- **L'app non segnala i doppioni:** zero segnalazioni `duplicate`, anche nella sessione #6
+  quando ce n'erano quattro vere.
+- **`index.md` lo scrive l'app con la forma lunga dei collegamenti** (`[[entities/…]]`), che
+  **non risolve**: 17 rinvii su NB. Le 78 scritte dal modello erano tutte in forma breve.
+  **Non e' correggibile da `schema.md`.**
 
 ## Come si correggono i dati vecchi — verificato nella sessione #6
 - **Si corregge modificando il documento sorgente.** Cambiato un sorgente gia' ingerito,
