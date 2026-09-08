@@ -94,11 +94,18 @@ Two ways out, and the cheap one is almost always right:
 
 | | |
 |---|---|
-| **A second header name** | Have the bridge accept the same token under, say, `X-MCP-Token`, keeping `Authorization` working. Same secret, same constant-time comparison, no new endpoint. |
+| **A second header name** | Have the bridge accept the same token under another header, keeping `Authorization` working. Same secret, same constant-time comparison, no new endpoint. |
 | **Real OAuth** | Four pieces: `WWW-Authenticate` on the `401`, `/.well-known/oauth-protected-resource` (RFC 9728), an authorization server with `/authorize`, `/token`, PKCE and **dynamic client registration** (RFC 7591 — connectors register themselves), and token validation in the bridge. Justified only when the client accepts no header at all. |
 
 **Check for a custom-header field before building OAuth.** The difference is six lines
 against a day's work plus a permanent dependency.
+
+**Do not pick the header name yourself — read it off the client.** A hosted client that
+allows a custom header may still accept only names from its own list, so a name invented
+server-side gets silently dropped and every call comes back `401`. `x-api-key` is a name
+such clients commonly accept; whatever it is, the server has to be taught that exact name.
+Note the confusion it invites when the client is an Anthropic one: `x-api-key` here carries
+**this server's** token, never an Anthropic API key. Say so in a comment beside the check.
 
 Do **not** be tempted to accept the token in the URL (`/mcp?token=…`). Reverse proxies log
 URLs, and a logged token is a leaked token.

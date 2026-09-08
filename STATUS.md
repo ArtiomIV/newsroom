@@ -198,9 +198,14 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
       **Non abbiamo costruito OAuth** — sarebbero stati quattro pezzi, fra cui un
       authorization server con registrazione dinamica dei client — perche' Cowork **accetta
       un header personalizzato**. Il bridge ora prende lo stesso token anche come
-      **`X-MCP-Token`**: sei righe, stesso segreto, stesso confronto in tempo costante,
+      **`x-api-key`**: sei righe, stesso segreto, stesso confronto in tempo costante,
       nessun endpoint nuovo. Il token **non** va nell'URL: nginx registra gli URL.
-      *Per collegare:* URL `<dominio>/mcp`, header `X-MCP-Token: <MCP_TOKEN>`.
+      **Il nome dell'header non lo scegliamo noi.** Il primo tentativo, `X-MCP-Token`, non
+      passava: il client accetta un header personalizzato ma solo con certi nomi, e uno
+      inventato lato server viene scartato in silenzio — si vede solo come `401`.
+      **Attenzione al nome:** `x-api-key` qui porta il **nostro** `MCP_TOKEN`, non una
+      chiave API di Anthropic. Scritto anche nel commento del codice.
+      *Per collegare:* URL `<dominio>/mcp`, header `x-api-key: <MCP_TOKEN>`.
       *Resta da fare:* la domanda vera da Cowork.
 
 - [ ] **S2 Pagine editoriali:** tono dei tre brand, glossario boxe IT/EN, regole

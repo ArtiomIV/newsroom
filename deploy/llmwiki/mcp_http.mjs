@@ -67,11 +67,14 @@ function touch(sessionId) {
 
 // Two header names for one secret. Some clients reserve `Authorization` for their own
 // OAuth flow and refuse to let the user set it, which would lock them out of a server
-// that accepts nothing else. `X-MCP-Token` is the way in for those clients. The token
-// never goes in the URL: nginx logs URLs, and a logged token is a leaked token.
+// that accepts nothing else. Those clients accept a custom header, but not always an
+// arbitrary name: `x-api-key` is the one that gets through, so that is the name we take.
+// It holds this bridge's MCP_TOKEN and nothing else — despite the name it is not an
+// Anthropic API key. The token never goes in the URL: nginx logs URLs, and a logged
+// token is a leaked token.
 function presentedToken(req) {
-  const custom = req.headers["x-mcp-token"];
-  if (typeof custom === "string" && custom !== "") return custom;
+  const apiKey = req.headers["x-api-key"];
+  if (typeof apiKey === "string" && apiKey !== "") return apiKey;
   const header = req.headers.authorization ?? "";
   return header.replace(/^Bearer\s+/i, "");
 }

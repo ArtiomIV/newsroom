@@ -20,7 +20,7 @@ questo. Scartata anche la scorciatoia `oauth2-proxy`: autentica una sessione di 
 cookie, non un client MCP.
 
 **La modifica, sei righe** in `deploy/llmwiki/mcp_http.mjs`: `presentedToken()` guarda prima
-`x-mcp-token`, altrimenti ricade su `Authorization` esattamente come prima. Stesso segreto,
+`x-api-key`, altrimenti ricade su `Authorization` esattamente come prima. Stesso segreto,
 stesso `timingSafeEqual`, nessun endpoint nuovo. **Il token non va nell'URL**: nginx registra
 gli URL. nginx non e' stato toccato — inoltra gia' tutto tranne `Host`, e il trattino evita
 il problema degli underscore.
@@ -30,10 +30,19 @@ progetto** (a differenza di `ssh` e `whoami`). Quattro prove dopo il riavvio:
 
 | Prova | Esito |
 |---|---|
-| `X-MCP-Token` | 200, 11 strumenti |
+| `x-api-key` | 200, 11 strumenti |
 | `Authorization: Bearer` | 200, 11 strumenti — invariato |
 | senza token | 401 |
 | token sbagliato | 401 |
+
+**Il nome dell'header non lo scegliamo noi, e la prima scelta era sbagliata.** Avevo messo
+`X-MCP-Token`: il client accetta un header personalizzato **ma solo con certi nomi**, e uno
+inventato lato server viene scartato senza dire niente — si vede solo come `401`. Rifatto
+il deploy con **`x-api-key`**, che passa. Verificato anche che il nome vecchio ora sia
+respinto, per non lasciare due porte di cui una non documentata.
+**Attenzione al nome:** `x-api-key` qui porta il **nostro** `MCP_TOKEN`, non una chiave API
+di Anthropic. Annotato nel commento del codice, perche' con un client Anthropic la
+confusione e' garantita.
 
 E la wiki dopo il riavvio del container: **76 pagine, dimensioni identiche al locale file per
 file, 309 archi**, ricerca `hybrid` con 7 vettori. Il volume non e' stato toccato.
