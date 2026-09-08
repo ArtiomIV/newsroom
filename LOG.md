@@ -1,5 +1,79 @@
 # LOG — registro delle azioni
 
+## 2026-09-08 — sessione #8, coda: **far entrare Cowork senza costruire OAuth**
+**Fatto:** Cowork riserva `Authorization` al proprio flusso OAuth e non lo lascia scrivere.
+Prima di toccare codice ho **misurato** cosa vede un client OAuth del nostro server: tutti e
+sette gli indirizzi di scoperta (`/.well-known/oauth-protected-resource`,
+`/.well-known/oauth-authorization-server`, `/authorize`, `/token`, `/register` e gli altri)
+rispondono **`404`**, e `/mcp` senza credenziali risponde `401` **senza l'intestazione
+`WWW-Authenticate`**. E' il dettaglio che spiega tutto: quell'intestazione e' il cartello che
+dice a un client OAuth dove andare ad autenticarsi. Senza, **per lui il server non e'
+protetto male: e' muto.**
+
+**Non abbiamo costruito OAuth**, e la decisione l'ha guidata l'utente fermandomi con *"prima
+si ragiona poi si decide"*. Sarebbero serviti quattro pezzi — `WWW-Authenticate` sul `401`,
+i metadati RFC 9728, un authorization server con `/authorize`, `/token`, PKCE e
+**registrazione dinamica dei client**, piu' la validazione nel bridge — cioe' una giornata di
+lavoro e, per sempre, o un servizio esterno o 300 righe di codice critico mantenute da una
+persona sola. **Cowork accetta un header personalizzato**, quindi non serve niente di tutto
+questo. Scartata anche la scorciatoia `oauth2-proxy`: autentica una sessione di browser coi
+cookie, non un client MCP.
+
+**La modifica, sei righe** in `deploy/llmwiki/mcp_http.mjs`: `presentedToken()` guarda prima
+`x-mcp-token`, altrimenti ricade su `Authorization` esattamente come prima. Stesso segreto,
+stesso `timingSafeEqual`, nessun endpoint nuovo. **Il token non va nell'URL**: nginx registra
+gli URL. nginx non e' stato toccato — inoltra gia' tutto tranne `Host`, e il trattino evita
+il problema degli underscore.
+
+**Deploy e verifica.** `railway up --service llmwiki --detach`, che **funziona col token di
+progetto** (a differenza di `ssh` e `whoami`). Quattro prove dopo il riavvio:
+
+| Prova | Esito |
+|---|---|
+| `X-MCP-Token` | 200, 11 strumenti |
+| `Authorization: Bearer` | 200, 11 strumenti — invariato |
+| senza token | 401 |
+| token sbagliato | 401 |
+
+E la wiki dopo il riavvio del container: **76 pagine, dimensioni identiche al locale file per
+file, 309 archi**, ricerca `hybrid` con 7 vettori. Il volume non e' stato toccato.
+
+**Scoperto:**
+- **Il bridge MCP parte prima dell'app.** Visto `health=502` mentre `/mcp` dava gia' `200`:
+  un `200` sull'`initialize` **non** prova che la wiki sia pronta. Circa quattro minuti dal
+  deploy al servizio pieno.
+- **La `protocolVersion` concordata non e' il massimo del server**, che rimanda quella
+  chiesta dal client. Chiedendo `2099-01-01` il nostro dichiara **`2025-11-25`**: non siamo
+  indietro, e la versione la decide l'SDK dentro llm_wiki, non il nostro codice.
+- **"MCP 2.0" non esiste:** revisioni datate, e l'OAuth e' un framework **opzionale**, non
+  una versione superiore. Revisione del protocollo e metodo di autenticazione sono due assi
+  indipendenti.
+- **I due token si scambiano facilmente e l'errore e' identico:** `LLM_WIKI_API_TOKEN` (64
+  caratteri) per l'HTTP, `MCP_TOKEN` (43) per `/mcp`. Ci ho perso qualche minuto io stesso.
+
+**Aggiornata la skill**, dopo che l'utente ha chiesto **se avesse ancora senso** una volta
+configurato il server MCP. Risposta, e vale la pena averla scritta: **MCP da' la capacita',
+la skill da' il giudizio.** Gli schemi non dicono che i risultati **non arrivano ordinati per
+punteggio**, che un punteggio dimezzato significa *"non lo so"* e non *"risposta debole"*,
+che `search` e' la porta d'ingresso e non `files`, e che le pagine sono **un grafo**: chi si
+ferma al primo risultato da' una risposta parziale spacciata per completa.
+Aggiunte due sezioni: *"A client that will not let you set `Authorization`"*, con il
+confronto onesto fra header e OAuth, e *"When the client will not connect at all"*, con la
+sessione in tre passi, le risposte in SSE e la sonda della versione. Da 533 a **600 righe**.
+Propagata al repository pubblico (`c4adf17`); verificato che non contenga nulla del progetto.
+
+**Comandi che hanno cambiato lo stato:**
+- `railway up --service llmwiki --detach` da `deploy/llmwiki/` — nuova immagine in servizio
+
+**Deciso:**
+- **Niente OAuth finche' un client non lo pretende davvero**, e in quel caso delegando a un
+  identity provider, mai scrivendolo noi.
+- **Un secondo nome di header, mai il token nell'URL.**
+- **La fonte della skill e' `.claude/skills/llm-wiki/`**; il repository pubblico e' una copia
+  che si aggiorna dopo, e non riceve mai nulla di specifico del progetto.
+
+**Prossimo passo:** la prova vera da Cowork (S13), poi S9.
+
 ## 2026-09-08 — sessione #8, coda: **su GitHub, con due repository invece di uno**
 **Fatto:** creato **`ArtiomIV/newsroom`, privato**, con `main` e `dev` nati identici sul
 commit `c4594b6`. Prima del push ho **scandagliato tutti i commit della storia**, non i soli

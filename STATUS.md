@@ -192,6 +192,16 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 
 - [ ] **S13 Skill su Claude Cowork.** *Chiuso quando:* una domanda in italiano posta da
       Cowork restituisce la pagina giusta.
+      **Ostacolo rimosso il 2026-09-08.** Cowork riserva `Authorization` al proprio OAuth e
+      non lo lascia scrivere. Il nostro `/mcp` rispondeva `401` **senza `WWW-Authenticate`**,
+      quindi per un client OAuth era muto: tutti e sette gli indirizzi di scoperta a `404`.
+      **Non abbiamo costruito OAuth** — sarebbero stati quattro pezzi, fra cui un
+      authorization server con registrazione dinamica dei client — perche' Cowork **accetta
+      un header personalizzato**. Il bridge ora prende lo stesso token anche come
+      **`X-MCP-Token`**: sei righe, stesso segreto, stesso confronto in tempo costante,
+      nessun endpoint nuovo. Il token **non** va nell'URL: nginx registra gli URL.
+      *Per collegare:* URL `<dominio>/mcp`, header `X-MCP-Token: <MCP_TOKEN>`.
+      *Resta da fare:* la domanda vera da Cowork.
 
 - [ ] **S2 Pagine editoriali:** tono dei tre brand, glossario boxe IT/EN, regole
       editoriali, cosa non si dice mai. Le scrive l'utente, llm_wiki le compila.
@@ -365,6 +375,21 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
   maiuscole (`2025_R1_Presentazione-IRP.md`). Il difetto era nella verifica, non nei dati.
 - **Il CLI di Railway rifiuta le cancellazioni a un agente**, e non e' aggirabile.
   Alternativa: `rm -rf` dalla console del container, che l'utente apre da Railway.
+- **I due token non sono intercambiabili, e l'errore e' identico.** `LLM_WIKI_API_TOKEN`
+  (64 caratteri) apre le rotte HTTP; `MCP_TOKEN` (43) apre `/mcp`. Usare quello sbagliato
+  da' `401 Unauthorized`, uguale a un token revocato. La lunghezza e' il modo piu' rapido
+  per distinguerli.
+- **Il canale MCP e' una sessione in tre passi, e le risposte sono in SSE.** `initialize`
+  restituisce un header **`Mcp-Session-Id`** che ogni chiamata successiva deve portare, poi
+  va mandata `notifications/initialized`, e solo allora `tools/list` funziona. Una sonda che
+  si ferma a `initialize` prova la credenziale, non il canale.
+- **La `protocolVersion` concordata NON e' il massimo del server:** il server rimanda quella
+  chiesta dal client, se puo'. Per farsi dichiarare il massimo si chiede una versione
+  assurda. Misurato: il nostro arriva a **`2025-11-25`**, e la versione la decide **l'SDK
+  impacchettato dentro llm_wiki**, non il nostro bridge. Sale aggiornando l'app.
+- **Al deploy il bridge MCP parte prima dell'app.** Visto `health=502` mentre `/mcp`
+  rispondeva gia' `200`: **un `200` sull'`initialize` non prova che la wiki sia pronta.**
+  Da `railway up` al servizio pieno, circa quattro minuti.
 - **Il token in `.env` e' un token di PROGETTO: apre `volume files`, non la shell.**
   `railway whoami` e `railway ssh` rispondono `Unauthorized` — vogliono l'autenticazione
   d'account. Riprovato nella sessione #8, invariato. **Conseguenza pratica:** un agente puo'
