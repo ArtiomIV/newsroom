@@ -20,6 +20,11 @@ runs behind a reverse proxy. **The base URL must not already contain `/api/v1`.*
 `GET <base URL>/health` is the only route that needs no token. Everything under `/api/v1`
 returns `401 {"error":"unauthorized"}` without one.
 
+**A deployment that also exposes MCP over HTTP usually has two tokens**, one per channel, so
+that revoking an agent's access does not touch the wiki API. Sending the MCP token to a
+route under `/api/v1` produces a `401` that looks exactly like a wrong token — check which
+one you are holding before blaming the credential.
+
 `{id}` in the routes below is a project UUID, an absolute project path, or the literal
 `current` — which resolves to the app's active project and is normally the right choice.
 

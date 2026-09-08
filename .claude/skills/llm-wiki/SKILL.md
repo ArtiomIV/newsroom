@@ -30,7 +30,7 @@ Two values are needed, whatever the client:
 | | |
 |---|---|
 | **Base URL** | `http://127.0.0.1:19828` for an app on this machine; a domain when it runs on a server behind a reverse proxy. |
-| **Token** | The bearer token the instance was configured with. |
+| **Token** | The bearer token the instance was configured with. A remote deployment often uses **two different tokens on purpose** — one for the wiki's HTTP API, one for the MCP bridge — so that revoking an agent does not touch the API. They are not interchangeable: the MCP token returns `401` on the HTTP routes. If the two differ in length, that is the quickest way to tell them apart. |
 
 **If you do not have both, ask the user.** Never guess a URL, never invent a token, and
 **never write either into a file inside the repository** — not in a config file, not in a
@@ -79,6 +79,33 @@ Get-Content .env | ForEach-Object {
 Same three fields — transport `http`, the URL ending in `/mcp`, an `Authorization: Bearer …`
 header — typed into that client's configuration. If it cannot expand environment variables,
 the real values go there, in the client's own config, never in the project.
+
+### A client that will not let you set `Authorization`
+
+Some hosted clients reserve `Authorization` for their own OAuth flow and offer OAuth as the
+only first-class option, while still allowing a **custom header** with a different name.
+Such a client cannot authenticate against a server that accepts nothing but `Authorization`
+— and the failure is silent in a particular way: the server answers `401` with **no
+`WWW-Authenticate` header**, so an OAuth-conformant client finds no metadata telling it
+where to authenticate and simply gives up. The server is not misconfigured; to that client
+it is mute.
+
+Two ways out, and the cheap one is almost always right:
+
+| | |
+|---|---|
+| **A second header name** | Have the bridge accept the same token under, say, `X-MCP-Token`, keeping `Authorization` working. Same secret, same constant-time comparison, no new endpoint. |
+| **Real OAuth** | Four pieces: `WWW-Authenticate` on the `401`, `/.well-known/oauth-protected-resource` (RFC 9728), an authorization server with `/authorize`, `/token`, PKCE and **dynamic client registration** (RFC 7591 — connectors register themselves), and token validation in the bridge. Justified only when the client accepts no header at all. |
+
+**Check for a custom-header field before building OAuth.** The difference is six lines
+against a day's work plus a permanent dependency.
+
+Do **not** be tempted to accept the token in the URL (`/mcp?token=…`). Reverse proxies log
+URLs, and a logged token is a leaked token.
+
+An `oauth2-proxy`-style gateway in front of the server does **not** solve this: those
+authenticate a browser session with cookies, while an MCP client needs the token flow and
+dynamic registration above.
 
 ### An app on this machine: stdio, not HTTP
 
@@ -213,3 +240,38 @@ claude -p "Use llm_wiki_search with query '...' and report mode, token hits, vec
 
 No approval prompt, so it runs unattended — in a script, or from another agent. A healthy
 answer is `mode: hybrid` with `vectorHits` above zero.
+
+### When the client will not connect at all
+
+Work down the chain by hand, with `curl`, before touching any configuration. Each step
+fails differently, and the difference is the diagnosis.
+
+```bash
+# 1. Is the app up? No token needed.
+curl -s "$BASE/health"
+
+# 2. Does the MCP endpoint answer, and with which credential?
+curl -s -X POST "$BASE/mcp" -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"probe","version":"1"}}}'
+```
+
+Responses arrive as **server-sent events** — `event:` / `data:` lines, not bare JSON. A
+client expecting plain JSON reports a parse error, which reads like a broken server and is
+not one.
+
+`initialize` is only the first of three steps: it returns an **`Mcp-Session-Id` header** that
+every later request must carry, then `notifications/initialized` is sent, and only then does
+`tools/list` work. A probe that stops at `initialize` proves the credential, not the channel.
+
+**Do not read the negotiated `protocolVersion` as the server's maximum** — the server echoes
+whatever the client asked for, if it can. To learn the real ceiling, ask for an absurd
+version and read what comes back:
+
+```bash
+# ... "protocolVersion":"2099-01-01" ... -> the server answers with its own highest
+```
+
+A `401` on `initialize` with **no `WWW-Authenticate` header** means the server authenticates
+by bearer token only. An OAuth-conformant client cannot discover where to authenticate and
+will not retry — see *A client that will not let you set `Authorization`* above.
