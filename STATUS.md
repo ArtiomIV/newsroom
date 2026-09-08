@@ -1,32 +1,67 @@
 # STATUS — aggiornato 2026-09-08, sessione #8
 
 ## Dove siamo
-**S8 e' chiuso: la wiki e' costruita, alleggerita e sul server.** 76 pagine (36 entita',
-10 domande, 8 progetti, 8 fonti, 7 concetti, 4 sintesi), 309 archi, zero rinvii rotti,
-zero pagine isolate. **Locale e server rispondono allo stesso modo**, con lo stesso indice
-e senza aver rifatto un solo embedding.
+**S8 e' chiuso: la wiki e' costruita, alleggerita e sul server, verificata pagina per
+pagina.** 76 pagine (36 entita', 10 domande, 8 progetti, 8 fonti, 7 concetti, 4 sintesi),
+**66 nodi e 309 archi identici ai due lati**, dimensioni identiche file per file, quattro
+ricerche identiche. Sul server ci sono anche **gli otto PDF sorgente**, e non hanno fatto
+partire nessuna ingestione.
 
-Il ciclo di lavoro non e' piu' solo deciso, e' **percorso per intero almeno una volta**:
-ingestione in locale, cancellazione della cartella remota, caricamento, verifica.
+**Il trasferimento ha una procedura, ed e' l'unica che regge:** un archivio solo, caricato
+come file singolo, estratto fuori dall'albero dei progetti e messo in posizione con un `mv`.
+Il perche' sta nella sezione qui sotto, ed e' costato una sessione intera scoprirlo.
 
 **Prossimo:** S9, la verifica di qualita' in italiano, che e' il criterio 1 di chiusura
 di M0.
 
-## Il ciclo di lavoro, dimostrato
+## Il trasferimento sul server — LA procedura, e perche' e' questa
+
+**La regola da cui discende tutto: l'app non deve MAI vedere una wiki a meta'.** Il progetto
+sul server e' quello **attivo**; se i file arrivano uno alla volta, in quella finestra l'app
+**scioglie i collegamenti verso le pagine che ancora non ci sono e riscrive i markdown su
+disco**. Il danno resta anche quando le pagine mancanti arrivano dopo. E' successo davvero
+nella sessione #8: 15 pagine riscritte, 103 archi persi.
+
+Da qui: **si trasferisce un archivio solo e lo si mette in posizione con un `mv`**, che
+dentro la stessa filesystem e' un rename istantaneo.
+
 1. **Ingestione in locale.** Il provider e' `claude-code-cli` con `claude-opus-5`: la
    scrittura delle pagine passa dall'abbonamento, su OpenRouter si paga **solo
    l'embedding**. Circa 7 minuti a documento, di cui la parte lenta e' l'embedding.
 2. **Istantanea di backup** della cartella prima di toccare il server.
-3. **Cancellazione della cartella sul server.** La fa **l'utente**: il CLI di Railway
-   rifiuta le cancellazioni quando lo chiama un agente. Serve davvero, perche' l'upload
-   unisce e non rispecchia.
-4. **Caricamento nella forma giusta** (vedi la trappola qui sotto): si carica la cartella
-   locale **dentro `/data/project`**, che esiste gia', mai direttamente sul percorso nuovo.
-   14 MB in 23 secondi.
-5. **Verifica**: stessa domanda di qua e di la', confronto di `tokenHits`, `vectorHits`,
-   `graphHits`, dell'ordine dei risultati e dei punteggi.
-6. **Nessun riavvio.** L'app rilegge i file dal disco a ogni richiesta e riprende la
-   cartella nuova all'istante, indice LanceDB compreso.
+3. **Si prepara il pacchetto e si comprime** — 55 MB di cartella, **46 MB di archivio, 5
+   secondi**. Dentro: `wiki/`, `.llm-wiki/` (l'indice LanceDB, cosi' il server non riembedda
+   nulla), `purpose.md`, `schema.md` e `raw/` con i PDF sorgente. Fuori: `wiki/media/`.
+   L'archivio deve avere **la cartella col nome definitivo come primo livello**.
+4. **Si carica come FILE SINGOLO** su `/data`, fuori dall'albero dei progetti:
+   `railway volume files --volume llmwiki-volume-WiXM upload --overwrite <archivio> /data/irp.tar.gz`
+   **35 secondi.** I caricamenti di file singoli sono affidabili; quelli di cartelle no.
+5. **L'utente, dalla console del container**, cinque comandi:
+   ```sh
+   sha256sum /data/irp.tar.gz            # deve corrispondere all'hash calcolato in locale
+   rm -rf /data/.staging && mkdir -p /data/.staging
+   tar -xzf /data/irp.tar.gz -C /data/.staging
+   find /data/.staging/italianRingsidePromotion_LLMWIKI/wiki -name '*.md' | wc -l   # 76
+   mv /data/.staging/italianRingsidePromotion_LLMWIKI /data/project/
+   rm -rf /data/.staging /data/irp.tar.gz
+   ```
+   **L'estrazione avviene dove l'app non guarda**, e la cartella entra in `/data/project/`
+   gia' completa, in un colpo solo.
+6. **Verifica, in quest'ordine** — il secondo punto e' quello che nella sessione #8 ha
+   smascherato il danno che i conteggi non vedevano:
+   - numero di pagine;
+   - **dimensione file per file** contro il locale (`files?root=wiki&recursive=true`
+     riporta `size`): se una pagina e' stata riscritta dall'app, si vede qui e solo qui;
+   - **archi del grafo**, confrontati uno per uno nelle due direzioni;
+   - **ricerca** su quattro domande, `tokenHits`/`vectorHits`/`graphHits`, ordine e punteggi.
+7. **Nessun riavvio.** L'app riprende la cartella all'istante, indice LanceDB compreso, e
+   **la riadotta da sola** perche' il registro dei progetti conserva il percorso anche
+   quando la cartella non c'e'.
+
+**Misurato il 2026-09-08 con questa procedura:** 76 pagine, **dimensioni identiche file per
+file**, **66 nodi e 309 archi con zero differenze in entrambe le direzioni**, quattro
+ricerche identiche fino alla quinta cifra decimale, **zero segnalazioni** e nessuna
+ingestione partita dagli otto PDF.
 
 ## Riferimenti
 Servizio `llmwiki` nel progetto Railway `alluring-surprise`, volume `llmwiki-volume-WiXM`
@@ -85,17 +120,18 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
         **Niente fork e nessuno storage esterno.** Sul server ci sono **73 pagine nelle
         sottocartelle piu' le 3 aggregate**, contate una per una contro il locale.
 
-  - [x] **S8.6 Verifica finale sul server.** Passata su quattro domande, confrontando
-        server e locale nella stessa sessione. Sulla domanda di riferimento i due sono
-        **identici fino alla diciassettesima cifra decimale**: `hybrid`, 76 token hits,
-        3 vector, 2 graph, stesse cinque pagine nello stesso ordine. **Nessun embedding
-        rifatto:** l'indice trasferito e' stato letto cosi' com'era.
-        **Una differenza sola, e non e' un difetto:** sulle domande discorsive il server
-        riporta **molti meno `tokenHits`** (14-15 contro 74-76), stabile fra tentativi.
-        *Ipotesi non verificata:* in locale la ricerca per parole vede anche gli otto
-        documenti in `raw/sources/`, che sul server non ci sono per scelta. **L'ordine dei
-        risultati, i vettori e i punteggi non cambiano**, quindi non blocca nulla — ma va
-        chiarito prima di fidarsi dei conteggi per diagnosticare.
+  - [x] **S8.6 Verifica finale sul server.** Passata **al secondo tentativo**, dopo il
+        trasferimento con l'archivio. Server e locale: **76 pagine, dimensioni identiche
+        file per file, 66 nodi e 309 archi con zero differenze in entrambe le direzioni**,
+        quattro ricerche identiche (`hybrid`, stessi `tokenHits`/`vectorHits`/`graphHits`,
+        stesse pagine, stessi punteggi), **zero segnalazioni**. **Nessun embedding rifatto:**
+        l'indice trasferito e' stato letto cosi' com'era.
+        **La prima verifica, quella dichiarata passata a meta' sessione, non valeva.**
+        Il server riportava allora 14-15 `tokenHits` contro i 74-76 del locale: l'avevo
+        attribuito all'assenza di `raw/`, come ipotesi non verificata. **Era invece la prova
+        che sul server c'erano 12 pagine su 73**, e le ricerche sembravano identiche solo
+        perche' i primi risultati capitavano fra le pagine sopravvissute. Ora che le pagine
+        ci sono tutte i `tokenHits` coincidono esattamente.
 
 - [x] **S8.7 Riordino completato con le risposte dell'utente e la ricerca esterna.**
       **76 pagine**, 36 entita', 10 domande, 4 sintesi. Grafo: **66 nodi, 309 archi, zero
@@ -281,15 +317,27 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
   pagina **in francese**. L'`outputLanguage` globale non fa da ripiego.
 - **`railway volume files upload` unisce, non rispecchia:** i file presenti solo sul server
   sopravvivono. Per sostituire davvero si cancella prima.
-- **`upload` verso un percorso remoto che NON esiste perde file in silenzio, e dice di aver
-  finito.** Misurato: 73 pagine partite, **12 arrivate**, messaggio `Uploaded … to …` e
-  codice di uscita zero. Non c'entrano ne' la data di modifica ne' la dimensione: cadono i
-  file la cui cartella non e' ancora stata creata, e con `--concurrency 32` (il default) il
-  fallimento viene ingoiato. A concorrenza 1 lo stesso difetto si vede in chiaro:
-  *"open parent dir … no such file or directory"*.
-  **Regola: si carica sempre dentro un genitore che esiste gia'.** Cioe' si da' alla
-  cartella locale il nome definitivo e si carica in `/data/project`, **mai** direttamente su
-  `/data/project/<nome-nuovo>`. In questa forma sono arrivate tutte e 76 le pagine.
+- **IL DANNO PEGGIORE: se l'app vede una wiki a meta', la riscrive.** Con 12 pagine su 73
+  sul server, l'app ha **modificato i file markdown** delle pagine presenti: `related`
+  ridotto (`[irp, sponsor-per-settore-irp, nomi-sponsor-irp]` diventato `["irp"]`) e
+  **wikilink sciolti in testo semplice** (`[[sponsor-per-settore-irp]]` → parola nuda).
+  15 pagine riscritte, **103 archi persi**, tutti con origine in quelle 15. **Non e' una
+  cache e non si ripara reindicizzando:** `pages/embed` ha scritto 23 vettori e lasciato il
+  grafo a 215 archi. Si ripara solo **risostituendo i file**.
+  **Da qui viene la procedura con l'archivio e il `mv`.**
+- **`upload` di una CARTELLA perde file in silenzio, e dice di aver finito.** Misurato: 73
+  pagine partite, **12 arrivate**, messaggio `Uploaded … to …` e codice di uscita zero. Non
+  c'entrano ne' la data di modifica ne' la dimensione. Il trasporto e' **SFTP** e sotto
+  concorrenza le sessioni cadono senza che il comando lo dica — si vede solo abbassando la
+  concorrenza (`Failed to initialize SFTP session`, *"open parent dir … no such file or
+  directory"*). **`--concurrency 32` e' il default.**
+  **Regola: le cartelle non si caricano. Si carica un archivio, come file singolo.**
+  I caricamenti di **file singoli** invece sono affidabili: 76 su 76, e creano da soli le
+  cartelle intermedie.
+- **Un conteggio di file non e' una verifica.** Nella sessione #8 avevo contato 73 pagine
+  sul server e dichiarato passata la verifica: le pagine c'erano, ma 15 erano **riscritte
+  dall'app**. Serve il confronto delle **dimensioni file per file**, e un **SHA-256** sul
+  pacchetto trasferito.
 - **Se la destinazione esiste, `upload` annida invece di sovrascrivere:** caricare una
   cartella su un percorso esistente crea `<percorso>/<nome-cartella-locale>`. Da li' nasce
   la cartella spuria `upload_irp/` vista in questa sessione.
@@ -302,6 +350,12 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
   maiuscole (`2025_R1_Presentazione-IRP.md`). Il difetto era nella verifica, non nei dati.
 - **Il CLI di Railway rifiuta le cancellazioni a un agente**, e non e' aggirabile.
   Alternativa: `rm -rf` dalla console del container, che l'utente apre da Railway.
+- **Il token in `.env` e' un token di PROGETTO: apre `volume files`, non la shell.**
+  `railway whoami` e `railway ssh` rispondono `Unauthorized` — vogliono l'autenticazione
+  d'account. Riprovato nella sessione #8, invariato. **Conseguenza pratica:** un agente puo'
+  *depositare* un archivio sul volume ma **non puo' estrarlo ne' spostarlo**. I comandi del
+  passo 5 li lancia sempre l'utente. L'unica altra shell che raggiunge quel container e'
+  `shell.exec` del Deep Research, cioe' **dentro** l'app: non si usa per l'infrastruttura.
 - **`railway` e' un binario Windows:** vuole percorsi `C:/…`, non `/c/…`.
 - **`railway ssh` chiede l'autenticazione d'account**, il token di progetto non basta.
 - **I log del servizio sono sommersi da `[memory] container total`** e non servono a

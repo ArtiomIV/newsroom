@@ -1,5 +1,83 @@
 # LOG — registro delle azioni
 
+## 2026-09-08 — sessione #8, seconda meta': **il trasferimento, e il danno che i conteggi non vedevano**
+**Correzione della voce qui sotto:** a meta' sessione avevo dichiarato **S8.6 passata**. Non
+lo era. Sul server c'erano **12 pagine su 73**, e le ricerche sembravano identiche solo
+perche' i primi risultati capitavano fra le pagine sopravvissute. L'utente se n'e' accorto
+guardando il grafo — **229/309 in locale contro 194/215 sul server** — e ha avuto ragione a
+fermarmi.
+
+**Il difetto vero, che e' peggio di un caricamento incompleto.**
+Il progetto sul server e' quello **attivo**. Mentre i file arrivavano uno alla volta via
+SFTP, l'app ha visto una wiki a meta' e ha fatto il suo lavoro: **ha riscritto i markdown
+delle pagine presenti**, sciogliendo i collegamenti verso le pagine che ancora non
+esistevano. Provato leggendo `4emme.md` dai due lati: `related` da
+`[irp, sponsor-per-settore-irp, nomi-sponsor-irp]` a `["irp"]`, e nel testo
+`[[sponsor-per-settore-irp]]` diventato **parola nuda**. **15 pagine riscritte, 103 archi
+persi**, tutti con origine in quelle 15.
+**Non e' cache e non si ripara reindicizzando:** `pages/embed` su una di quelle pagine ha
+scritto 23 vettori e lasciato il grafo a 215 archi.
+
+**Come ci sono arrivato, perche' il metodo conta.** Il primo caricamento diceva
+`Uploaded … to …` con uscita zero e aveva portato 12 pagine su 73. Ho scartato tre ipotesi
+che sembravano ovvie — data di modifica, dimensione, l'app che cancella (il conteggio remoto
+era fermo fra due misure) — e la causa e' emersa da un caricamento riuscito ma finito in una
+sottocartella annidata. **Il trasporto e' SFTP e sotto concorrenza le sessioni cadono in
+silenzio**; `--concurrency 32` e' il default. Poi il confronto delle **dimensioni file per
+file** ha mostrato 15 pagine piu' corte sul server: quello e' stato il momento in cui il
+danno e' diventato visibile. **Un conteggio di file non e' una verifica.**
+
+**La procedura che ne e' uscita**, decisa con l'utente dopo che ha giustamente detto di
+smettere di rattoppare sul server:
+1. archivio unico dal locale — 55 MB di cartella, **46 MB compressi in 5 secondi**;
+2. caricato come **file singolo** su `/data/irp.tar.gz` — **35 secondi**, SHA-256 verificato
+   ai due lati riscaricandolo (`de4b2524…10331`);
+3. l'utente estrae in `/data/.staging`, **fuori dall'albero dei progetti**, e mette in
+   posizione con `mv`: dentro la stessa filesystem e' un rename istantaneo, e l'app vede la
+   cartella comparire **gia' completa**.
+**Verifica, stavolta nell'ordine giusto:** 76 pagine; **dimensioni identiche file per file**;
+**66 nodi e 309 archi con zero differenze in entrambe le direzioni**; quattro ricerche
+identiche; **zero segnalazioni**. Inclusi gli **otto PDF sorgente**, che non hanno fatto
+partire nessuna ingestione.
+
+**Rotto / imprevisto:**
+- **`--overwrite` su un albero profondo ha svuotato il server.** Ha cancellato la cartella
+  remota e si e' interrotto dentro `lancedb/…/_transactions`. Su **file singoli** invece
+  funziona ed e' stato utile.
+- **Ho fatto partire un'ingestione sul server** caricando un PDF di prova in `raw/sources/`
+  per misurare il rischio. L'utente l'ha fermata dalla GUI. La prova andava fatta, ma su un
+  progetto non attivo o con l'app ferma.
+- **Un mio `grep` cieco alle maiuscole** ha contato 5 fonti su 8 e mi ha allarmato per
+  niente: i nomi dei sorgenti hanno le maiuscole.
+
+**Scoperto:**
+- **Il token in `.env` e' di progetto:** apre `volume files`, ma `railway whoami` e
+  `railway ssh` rispondono `Unauthorized`. Riprovato, invariato. **Un agente puo' depositare
+  un archivio sul volume ma non estrarlo ne' spostarlo:** i comandi del passo 3 li lancia
+  l'utente.
+- **I caricamenti di file singoli sono affidabili** (76 su 76) e creano da soli le cartelle
+  intermedie. **Quelli di cartelle no.**
+- **Il registro dei progetti conserva il percorso anche quando la cartella non c'e'**:
+  ricomparsa la cartella, l'app la riadotta **senza riaprirla dal VNC e senza riavvio**.
+- **L'app non scandaglia `/data`**: un archivio depositato li' e' inerte, non entra in
+  nessun progetto.
+
+**Comandi che hanno cambiato lo stato:**
+- `tar -czf irp.tar.gz -C <pkg> italianRingsidePromotion_LLMWIKI` (933 voci, 46 MB)
+- `railway volume files … upload --overwrite <archivio> /data/irp.tar.gz`
+- caricamento a file singolo di 60 pagine mancanti, poi **abbandonato** su indicazione dell'utente
+- `rm -rf /data/project/italianRingsidePromotion_LLMWIKI` — **dall'utente**, due volte
+- `tar -xzf /data/irp.tar.gz -C /data/.staging` + `mv … /data/project/` — **dall'utente**
+
+**Deciso:**
+- **Non si rattoppa sul server.** Se la copia remota e' dubbia si rifa' il trasferimento.
+- **Le cartelle non si caricano: si carica un archivio.**
+- **La verifica include sempre le dimensioni file per file**, mai il solo conteggio.
+- **`--overwrite` solo su file singoli**, mai su alberi.
+
+**Prossimo passo:** S9, verifica dell'ingestione e della qualita' in italiano. Prima, se
+l'utente da' il via, i tre controlli d'integrita' permanenti.
+
 ## 2026-09-08 — sessione #8: **S8 chiuso**, la wiki e' sul server
 **Fatto:** chiusi **S8.3, S8.5, S8.6** e con essi **S8**. Committata la documentazione della
 sessione #7, che era rimasta indietro (`82776bb`).
