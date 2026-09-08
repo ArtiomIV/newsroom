@@ -1,5 +1,68 @@
 # LOG — registro delle azioni
 
+## 2026-09-08 — sessione #7: riordino della wiki, e due difetti strutturali trovati
+**Fatto:** chiusi **S8.1, S8.2, S8.4**. Le domande passano da **22 a 10**, la wiki a **76
+pagine** con **zero rinvii rotti**. Sei ricerche del Deep Research spostate in `synthesis/`
+(due fuse in una). Chiuse dieci domande portando la risposta nella pagina che serve. Create
+le entita' che mancavano: Emanuele Orlando, Pugilistica Alto Reno, David Spilmont, CLEOR,
+4EMME, Miguel Galvan, Fernando Jaquero. Riscritti `index.md` e `overview.md`. `schema.md`
+da 118 a 141 righe con la sezione *Il ciclo di vita di una domanda*. Aggiornato `purpose.md`
+con sede, sponsor, reach e prezzo del biglietto.
+
+**Rotto / imprecisioni mie, tutte corrette:**
+- Ho affermato che **Louvain non c'e'** basandomi su un `grep` nell'eseguibile. **Non
+  valeva:** il frontend e' compresso, e nemmeno stringhe certe dell'interfaccia si trovano
+  cosi'. L'utente aveva ragione.
+- Un mio script ha lasciato **caratteri nulli** in `index.md` e `overview.md` (segnaposto
+  non ripuliti). Rimossi.
+- Una sostituzione troppo grossolana ha prodotto `[[queries/categoria-di-peso-morejon]]`,
+  con la cartella sbagliata. Il mio controllo confrontava solo il nome del file: **riscritto
+  perche' verifichi il percorso intero.**
+
+**Scoperto:**
+- **La forma `[[cartella/pagina]]` non risolve** e genera pagine fantasma. Normalizzati 109
+  collegamenti: **archi del grafo da 226 a 309**, isolati da 2 a **zero**.
+- **`related` a elenco YAML non viene letto:** una fonte era fuori dal grafo fin
+  dall'ingestione.
+- **Il "Wiki Lint" crea e cancella pagine da solo**, e **scioglie i collegamenti** quando una
+  pagina sparisce — anche su pagine corrette. Dopo ogni cancellazione va ricontrollato.
+- **L'app ha scritto un doppione** della scheda IRP dentro `concepts/`. Fuso.
+
+**Ricerca esterna:** confermato il match di Amsterdam (18ª edizione del Ben Bril Memorial,
+**WBC Silver Bridgerweight**, eliminatoria, biglietti da 29 €); corretto **Jquero → Jaquero**
+(Alicante, 9-1-1); trovati i dettagli di Galvan e Spilmont (**francese, 16-8-1**); corretta
+la **data di GoG3 al 2 novembre 2025** e riempita la card; chiuso il caso **Verona = la
+provincia**, con la FPI che scrive "Verona" per San Bonifacio.
+
+**Deciso:**
+- **I wikilink si scrivono sempre in forma breve**, `[[nome-pagina]]`.
+- **`related` sempre in linea**, mai a elenco.
+- **Un record senza data non si pubblica.**
+
+**Nella seconda meta' della sessione**, tutta su domande dell'utente:
+- **Corretta la forma dei collegamenti in `schema.md`** (141 -> 171 righe). La causa della
+  deriva era che la regola esisteva ma era **una riga senza enfasi**: il modello l'aveva
+  seguita nel 77% dei casi. Ora mostra forma giusta e sbagliata affiancate, col perche'.
+- **Corretto NewBoxe:** e' **NewBoxe 2010**. La cronaca FPI di GoG3 scrive "New Boxe 2000",
+  ed e' un refuso della federazione: annotato in wiki perche' chi la rilegge non si confonda.
+- **Misurato come funziona la ricerca**, invece di dedurlo: tre motori in una chiamata, con i
+  contributi separati (`tokenHits`, `vectorHits`, `graphHits`). Provato che i vettori
+  trovano una pagina **senza nessuna parola in comune** con la domanda, e che un risultato
+  puo' arrivare marcato `[graph]`, cioe' **solo perche' collegato**.
+- **Trovata una trappola:** i vettori **non rispondono mai "niente"**. A una domanda assurda
+  hanno dato sei risultati; li distingue solo il punteggio, la meta' di quelli veri.
+- **Chiarite le due porte d'ingresso**, `raw/sources/` e `POST /clip`, e **dichiarato cosa
+  non ho verificato**: se `/clip` lasci un file sorgente. Se non lo lascia, un agente remoto
+  puo' depositare ma non aggiornare.
+- **Corretta un'affermazione sbagliata**, la seconda della giornata: avevo lasciato intendere
+  che il Lint non avesse segnalato il pitch del casino. **Non posso dirlo:** il pannello
+  diceva "Info (8)" e se ne vedevano quattro.
+
+**Prossimo passo:** S8.3 (togliere i 153 MB di `wiki/media/`) e S8.5 (caricamento snello sul
+server), poi S9. **Nota:** `STATUS.md` e' arrivato a **467 righe** e il metodo dice che deve
+stare in una schermata: i task chiusi andrebbero archiviati qui.
+
+
 ## 2026-09-05 — sessione #5, coda: **prima ingestione vera, S7/S10/S11 chiusi**
 **Fatto:** trovata l'installazione locale gia' fatta dall'utente e mai registrata in
 `STATUS.md`: app portable in `06_Personale/LLM-Wiki-0.6.11-windows-x64-portable/`, progetto

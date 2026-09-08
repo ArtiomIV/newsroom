@@ -1,12 +1,17 @@
-# STATUS — aggiornato 2026-09-05, sessione #5
+# STATUS — aggiornato 2026-09-08, sessione #7
 
 ## Dove siamo
-La wiki e' viva su due macchine e le due copie sono identiche. In locale llm_wiki gira sul
-PC, ha ingerito il primo documento vero e ha prodotto **18 pagine in italiano**; la stessa
-cartella e' stata caricata sul volume Railway e il server risponde con gli stessi identici
-punteggi. **S7, S10 e S11 sono chiusi.** Il ciclo di lavoro e' deciso e dimostrato: si
-ingerisce in locale, si sostituisce la cartella sul server. Restano da ingerire gli altri
-documenti.
+**La wiki in locale e' costruita e in ordine: 76 pagine, 474 collegamenti, zero difetti
+strutturali.** Otto documenti ingeriti, 36 entita', 10 domande aperte, 4 sintesi. Nessun
+rinvio rotto, nessuna cartella sbagliata, nessun frontmatter malformato, nessuna pagina
+isolata. Il grafo dell'app: **66 nodi, 309 archi**.
+
+Il ciclo di lavoro e' deciso e dimostrato: **si ingerisce in locale e si sostituisce la
+cartella sul server**. La copia sul server e' pero' **ferma a 18 pagine**: il caricamento
+della wiki nuova (S8.5) e' l'ultimo passo che manca.
+
+**S7, S10, S11 e le tre parti di S8 sul riordino sono chiusi.** Restano due cose tecniche
+prima del server: togliere i 153 MB di immagini che nessuna pagina cita, e caricare.
 
 ## Il ciclo di lavoro, dimostrato
 1. **Ingestione in locale.** Il provider e' `claude-code-cli` con `claude-opus-5`: la
@@ -34,15 +39,73 @@ Tenuta come archivio: risponde bene e non da' fastidio.
 concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 
 ## La coda, in ordine di esecuzione
-- [ ] **S8 Ingestione dei documenti in locale.** *In corso: 1 documento.*
-      Fatto: `Presentazione IRP 2025.pdf` → 15 pagine nuove. Da decidere con l'utente
-      quali altri documenti entrano; il **business plan** resta fuori finche' non lo dice.
-      *Chiuso quando:* i documenti scelti sono ingeriti e la cartella e' sul server.
+- [ ] **S8 Ingestione dei documenti in locale.** *Ingestione fatta, restano il riordino e
+      il caricamento.* **Otto documenti dentro, 78 pagine**, nessun doppione, nessuna
+      cartella `stakeholders`, ricerca ibrida sana:
+      `2025_R1_Presentazione-IRP`, `2025_R1_Presentazione-Posizionamenti-IRP`,
+      `2025_R1_Presentazione-Posizionamenti-CLEOR`, `2025_R1_BS-Casino`,
+      `2026-05-28_R1_Panoramica-stagione-IRP-2026-2027`,
+      `2026-07-18_R2_Presentazione-Gloves-of-Glory-Russia`,
+      `2026-07-20_R1_Presentazione-IRP-Albania`,
+      `2026-08-21_R1_Presentazione-IRP-Italia`.
+      Il **business plan NewBoxe** e' escluso: appartiene alla wiki della palestra.
+      *Chiuso quando:* i sottotask qui sotto sono chiusi e la cartella e' sul server.
+
+  - [x] **S8.1 Stringere `schema.md`.** Fatto: 118 -> 141 righe, con la sezione nuova
+        *Il ciclo di vita di una domanda*. Tre regole da aggiungere: le risposte del **Deep
+        Research vanno in `synthesis/`**, non in `queries/` — oggi le scrive li' marcandole
+        `type: query`, ed e' la ragione principale per cui le domande sono ventidue; una
+        domanda si apre **solo se la risposta cambia una decisione** o impedisce un errore
+        in pubblico; una domanda che ha ricevuto risposta **va chiusa**, non lasciata aperta
+        accanto alla risposta.
+
+  - [x] **S8.2 Riordino delle domande.** Fatto: **da 22 a 14**. 22 pagine in `queries/`: circa sei sono risposte
+        del Deep Research finite nel posto sbagliato, due sono doppioni sulla stessa
+        questione di Sky, una (`nome-completo-carlesimo`) non meritava una pagina.
+        Chiudere le risposte, unire i doppioni, togliere il rumore.
+
+  - [ ] **S8.3 Togliere `wiki/media/`.** **153 MB** di immagini estratte dai PDF che
+        **nessuna delle 78 pagine cita** — zero riferimenti. Le pagine markdown pesano
+        278 KB. I PDF originali restano nelle cartelle dell'utente.
+
+  - [x] **S8.4 Pagina spuria `wiki/log-entry.md`.** Fatto: unita a `log.md` e tolta. Il modello ha scritto una voce di
+        registro in un file a parte invece di accodarla a `wiki/log.md`. Va unita e tolta.
+
+  - [ ] **S8.5 Caricamento snello sul server.** Si caricano **solo** `wiki/`, `.llm-wiki/`,
+        `purpose.md` e `schema.md`: **circa 3 MB invece di 186**. Il server non ingerisce
+        nulla — e' un lettore per gli agenti — quindi non gli servono ne' i PDF sorgente ne'
+        le immagini. **Niente fork e nessuno storage esterno da collegare.**
+        *Richiede:* l'utente cancella la cartella remota dalla console del container.
+
+  - [ ] **S8.6 Verifica finale sul server.** Stessa domanda di qua e di la': stessi
+        punteggi, `mode: hybrid`, `vectorHits` sopra zero.
+
+- [x] **S8.7 Riordino completato con le risposte dell'utente e la ricerca esterna.**
+      **76 pagine**, 36 entita', 10 domande, 4 sintesi. Grafo: **66 nodi, 309 archi, zero
+      nodi isolati** (erano 226 archi e 2 isolati).
 
 - [ ] **S9 Verifica dell'ingestione e della qualita' in italiano.**
       llm_wiki si e' gia' scritto da solo una segnalazione in `review.json`: nota che la
       fonte e' datata 2025 ma promuove eventi 2026, e che Gloves of Glory 4 risulta
       passato senza esito documentato. *E' il criterio 1 di chiusura di M0.*
+
+- [ ] **S15 Sistema di backup della wiki.** Da fare **subito dopo che la wiki e' costruita**,
+      cioe' a valle di S8 e S9. Serve una copia precedente sempre disponibile: le pagine le
+      riscrive un modello, e un'ingestione sbagliata o un trasferimento andato male non
+      devono costare il lavoro fatto. **Due livelli, perche' i contenuti sono di due tipi:**
+      le **pagine markdown vanno in git** — e' gia' prescritto dal piano tecnico, che
+      prevede un `export_wiki.py`: danno storia, diff e ripristino puntuale su testi
+      riscritti da un LLM; la **cartella intera** (indice LanceDB e `raw/`) va invece in
+      **istantanee datate e compresse fuori da git**, perche' e' binaria, pesante e contiene
+      materiale di terzi — ma e' l'unica che permette di ripristinare **senza rifare
+      l'embedding**, che e' la sola voce che costa davvero.
+      **Quando si fa una copia:** prima di ogni ingestione e prima di ogni sostituzione sul
+      server. Sono i due momenti in cui le cose si rompono; in questa sessione un backup
+      manuale preso prima dei test e' servito davvero.
+      *Chiuso quando:* esiste uno script che fa entrambe le copie, e un ripristino e' stato
+      **provato davvero** almeno una volta.
+      *Da decidere:* dove tenere le istantanee (disco locale, Drive o il volume Railway) e
+      quante conservarne.
 
 - [ ] **S14 Secondo progetto in locale (palestra).** Va creato **dalla GUI**: l'API non ha
       una rotta per creare progetti. Materiale candidato: la sezione *Newboxe 2010
@@ -65,6 +128,36 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 - [ ] **S5 Censimento Google Drive in `media_asset`.** *Bloccato da:* decisione sui media.
 
 ## Fatto
+- [x] **Regola sui collegamenti scritta in `schema.md`.** Da 141 a **171 righe**: la vecchia
+      istruzione era **una riga sola senza enfasi** (*"Si collega con `[[slug]]`"*), e il
+      modello l'ha seguita nel **77% dei casi** — 370 collegamenti giusti, **110 col prefisso
+      di cartella**. Ora la regola mostra **la forma giusta e quella sbagliata affiancate**,
+      dice che e' quella che si sbaglia piu' spesso, e spiega il perche': i collegamenti sono
+      cio' su cui si costruisce il grafo. Stessa cosa per il `related`, con l'esempio di come
+      **non** va scritto. **E' la stessa leva che con `purpose.md` aveva gia' fatto sparire
+      le persone duplicate.**
+
+- [x] **S8.1 + S8.2 + S8.4 Riordino della wiki.** Le domande passano **da 22 a 14** e la
+      wiki da 78 a **76 pagine**, tutte raggiungibili: **zero rinvii rotti**, verificati con
+      un controllo su tutti i wikilink contro l'elenco reale delle pagine.
+      - **Quattro sintesi** in `wiki/synthesis/`, che era vuota: le sei ricerche del Deep
+        Research erano finite in `queries/` marcate `type: query`. Le due sulla categoria
+        di peso sono state **fuse in una**, sostituendo le citazioni numeriche con
+        riferimenti parlanti, perche' i numeri valevano solo dentro il documento d'origine.
+      - **Cinque domande chiuse portando la risposta nella pagina che serve**, che e' cosa
+        significa chiudere: categoria di peso di Morejon, esito Opetaia-Squeo, partnership
+        Sky, nome di Carlesimo.
+      - **Tre entita' che mancavano:** `emanuele-orlando`, `pugilistica-alto-reno`,
+        `david-spilmont`.
+      - **Quattro domande vere scritte davvero**, che esistevano solo come segnaposto vuoti.
+      - `index.md` riscritto per tipo e `overview.md` scritto (era vuota, solo il titolo).
+      - **73 pagine riembeddate** una per una via `POST /pages/embed`. Ricerca verificata
+        su tre domande: `mode: hybrid`, vettori sopra zero, le pagine giuste in cima e
+        **nessuna pagina cancellata che riaffiora** — nessun vettore orfano.
+- [x] **Due risposte entrate in wiki dalla voce dell'utente e dal Deep Research.** Sky **non
+      e' partner IRP** — mai confermato, il principale e' la RAI. Squeo ha perso contro
+      Opetaia l'**8 giugno 2025 per KO tecnico alla quinta**, record da 17-0 a 17-1: il deck
+      del maggio 2026 annunciava come imminente un match perso undici mesi prima.
 - [x] S-1 Repository, S0a llm_wiki su Railway, volume persistente, VNC protetto.
 - [x] **S0b GO:** push da fuori, ingestione automatica headless, pagina verificata.
 - [x] Ricerca ibrida: parole, vettori e grafo.
@@ -80,18 +173,79 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 - [x] **S11 Collegamento dal server**: stesse domande, stesse risposte di qua e di la'.
 - [x] **Sostituzione del progetto sul server**, provata cancellando e ricaricando: l'app
       riprende senza riavvio, l'indice regge.
+- [x] **S16 Deep Research acceso e funzionante.** La chiave del provider e' configurata e
+      produce risultati di ottima qualita': la ricerca sulla categoria di peso di Morejon
+      ha chiuso una domanda aperta citando i ranking WBC e le dichiarazioni dell'allenatore.
+      **Unico difetto noto:** scrive le risposte in `queries/` invece che in `synthesis/`
+      (vedi S8.1).
+- [x] **`purpose.md` e `schema.md` compilati**, ed e' la modifica che ha piu' cambiato la
+      qualita' dell'ingestione: sparite le persone duplicate, dimezzate le domande, e le
+      regole editoriali applicate da sole nelle pagine.
+      **Due correzioni successive nate dalla wiki stessa:** la regola sugli eventi 2026
+      ora distingue i **gala IRP** dai match che gli atleti combattono altrove (Morejon vs
+      Kyakonye, 12 ottobre 2026, Ben Bril Memorial ad Amsterdam), e la **categoria di peso**
+      non e' piu' un'incertezza: **in Italia massimi, per la WBC bridgerweight**, perche' la
+      FPI non riconosce i bridgerweight.
 
 ## Bloccato / da decidere con l'utente
+- **Il record di Angelo va ridatato a ogni cambio.** Oggi **11-0-0, 8 KO**. Dopo il match di
+  Amsterdam del 12 ottobre 2026 va aggiornato subito, con la data accanto.
+- **Il record di Miguel Galvan a GoG1.** La promotion dice 5-0 tutte per KO; le cronache
+  dicono solo "imbattuto". Attenzione: *5-0 tutte per KO* e' anche il record di **Morejon
+  prima di quel match**, quindi la cifra va ricontrollata.
 - **Quali documenti entrano in S8**, e se il **business plan** e' fra questi.
 - **Materiale della palestra** per S14.
+- **La sede legale di IRP: Codevigo o Verona?** Il Deep Research riporta una visura camerale
+  con **Via Caprera 1, 37126 Verona**, Registro Imprese al 9 luglio 2026; `purpose.md` dice
+  **Via Cavaizza 5, Codevigo (PD)**. **Stessa P.IVA**, quindi non sono due societa'. Aperta
+  come domanda e **non risolta d'ufficio**: l'indirizzo lo sa la promotion.
+- **Il claim "uniche 10 societa' italiane FPI"** abilitate ai titoli europei e mondiali non
+  e' verificato da nessuna fonte federale. E' il tipo di affermazione che finisce in un post:
+  finche' non e' confermato **non si usa in pubblico**.
 - **Ruotare il token di sessione Railway** (`railway logout` / `login`): e' finito nella
   trascrizione della sessione #2.
+- **Rendere permanenti i tre controlli di integrita'.** Oggi vivono nella cartella temporanea
+  di sessione: rinvii rotti, collegamenti con la cartella sbagliata, `related` malformato.
+  **Servono perche' l'app produce dati che poi non sa rileggere e non lo segnala.** Finche'
+  c'e' una persona che guarda si trova; **un agente che ingerisce di notte accumulerebbe
+  pagine scollegate e la wiki si degraderebbe in silenzio.** Mezz'ora di lavoro, nessun costo
+  mensile: sono script che leggono file. *Serve:* solo il via libera.
+- **Manca uno strumento MCP che scriva pagine.** Fra gli undici nessuno scrive: `embed_page`
+  reindicizza una pagina che esiste gia', `/clip` deposita un documento da ingerire. **Un
+  agente sul server oggi non puo' riscrivere una pagina**, e il Curatore della Fase 2 deve
+  poterlo fare. Le vie sono due: dargli accesso alla cartella del progetto, oppure aggiungere
+  uno strumento nostro. *Non urge:* il Curatore viene dopo M0.
 - **Documenti sensibili del vault IRP** (contratti, schede atleta): restano fuori.
 - **`allowLanAccess` e' acceso** e l'app ascolta su `0.0.0.0`. Ora c'e' il token e
   l'accesso anonimo e' spento, quindi il rischio e' basso, ma niente ha bisogno della LAN.
 - **La regola in `.claude/settings.json` e' ignorata** finche' la cartella non e' fidata:
   va aperto Claude Code qui in modo interattivo una volta.
 - **`/data/progetto`**, cartella vuota dalla sessione #2, e' ancora sul volume.
+
+## Come si correggono i dati vecchi — verificato nella sessione #6
+- **Si corregge modificando il documento sorgente.** Cambiato un sorgente gia' ingerito,
+  la pagina derivata viene **riscritta**: valori vecchi spariti, nessun doppione, indice
+  rifatto, e un agente che interroga dopo riceve **solo i dati nuovi**. E' anche l'unico
+  meccanismo di dimenticamento che esiste.
+- **Depositare un documento correttivo NON corregge: aggiunge, e duplica.** Una nota che
+  segnalava un evento ormai passato **non ha toccato** la pagina del progetto (hash
+  identico) e ha creato 5 pagine nuove, fra cui **due coppie di doppioni** — due concetti
+  con lo stesso titolo e due decisioni entrambe numerate 001. L'app non li ha segnalati.
+- **Ma l'app sa cosa andrebbe fatto e lo scrive nelle segnalazioni**, che sono passate da
+  8 a 19 con voci del tipo *"Aggiornare projects/gloves-of-glory-4 con sezione Stato
+  post-evento"*. Identifica la correzione e non la applica.
+- **Correzione chirurgica: si modifica il markdown e si chiama `llm_wiki_embed_page`**
+  (con `force`). Provato: 8 chunk, 8 vettori, e la ricerca restituisce il testo corretto.
+  Richiede accesso al filesystem — fra gli strumenti MCP nessuno scrive file. **Non
+  verificato:** se una successiva ri-ingestione della stessa fonte cancelli la correzione.
+- **Conseguenza sui nomi dei file, due regimi.** I **documenti esterni** (PDF, presentazioni)
+  non si possono modificare: ogni revisione e' un file nuovo, quindi si adotta lo schema
+  `AAAA-MM-GG_Rn_Nome-Documento` e **si ingerisce solo l'ultima revisione**. I **documenti
+  scritti da noi** (regole editoriali, stato attuale) stanno in **un file solo con nome
+  stabile**, con la revisione **dentro** il documento, cosi' ogni aggiornamento riscrive la
+  pagina invece di affiancarne una.
+- **Il nome del file diventa il titolo della pagina sorgente e finisce in `sources`:** e'
+  cosi' che un agente data un'affermazione.
 
 ## Trappole da non ripetere
 - **L'ingestione gira solo sul progetto attivo.** Provata due volte con due documenti
@@ -132,9 +286,102 @@ Qui solo cio' che riguarda il nostro impianto.
 - **Un'istanza regge molti progetti in lettura**, e un agente sceglie per id senza cambiare
   l'attivo. **Ma un token apre tutti i progetti dell'istanza:** per separare proprietari
   diversi servono due istanze.
+- **Le segnalazioni si leggono da fuori ma non si risolvono.** `llm_wiki_reviews` filtra e
+  basta; sull'API `reviews` risponde `200` e qualunque rotta sopra risponde `404`. I tre
+  bottoni — *Deep Research*, *Create Page*, *Skip* — vivono solo nella GUI. **Non esiste
+  un'impostazione di auto-resolve:** `autoResolve` non compare nel binario. Il
+  `resolvedAction: "auto-resolved"` visto su alcune voci e' l'app che le chiude da sola
+  durante le ingestioni successive. **Da provare:** se un documento che colma il buco
+  faccia chiudere la segnalazione da solo.
+- **Ogni segnalazione porta tre query di ricerca gia' pronte**, le pagine coinvolte e due
+  azioni. E' una lista di lavoro utilissima anche senza poterla eseguire dall'app.
+- **Deep Research e' un agente interno all'app**, con strumenti `web.search`,
+  `anytxt.search`, `source.search`, `wiki.search`, `workspace.write_file`,
+  `workspace.append_file`, `deep_research.run` e **`shell.exec`** (con
+  `approval_required`). Per cercare serve un provider esterno: **Brave, Tavily, Bocha o
+  Ollama Web Search**. **Rischio dichiarato:** prende testo dal web aperto e lo passa a un
+  modello che ha strumenti di scrittura sulla wiki.
+- **Esiste un "Wiki Lint" che scrive da solo.** Per ogni wikilink che punta nel vuoto crea
+  una **pagina segnaposto in `queries/`** con `type: query` e `tags: [stub, lint]`. E' la
+  **seconda causa** dell'inflazione delle domande, dopo il Deep Research: in una sola passata
+  ne ha prodotte dieci. Gira da solo, senza che nessuno lo chieda.
+  **Ha anche il comportamento opposto:** quando una pagina viene cancellata, **scioglie i
+  link** che la citavano invece di ricrearla — e lo ha fatto anche su due pagine nuove e
+  corrette, togliendo i collegamenti e svuotando i loro `related`. Dopo aver cancellato o
+  spostato pagine **va riletto cosa ha toccato**.
+  Nella stessa passata ha fatto sparire `wiki/overview.md`. Era vuota — solo il titolo —
+  quindi non si e' perso niente, ma **cancella file senza dirlo**.
+- **`index.md`, `log.md` e `overview.md` non sono vettorizzate.** L'API risponde
+  esplicitamente: *"Aggregate wiki pages … are maintained by the app and are not
+  vector-indexed"*. Si scrivono per chi legge, non per la ricerca.
+- **Il grafo si costruisce sui wikilink, e la forma breve e' l'unica affidabile.**
+  `[[nome-pagina]]` risolve; **`[[cartella/nome-pagina]]` no**: dentro `concepts/` genera
+  perfino una **pagina fantasma** (`concepts/entities-italian-ringside-promotion.md`), e una
+  fonte che usava solo quella forma stava nel grafo con **`linkCount: 0` e zero archi**.
+  Normalizzati **109 collegamenti** alla forma breve: gli archi sono passati da **226 a 309**
+  e i nodi isolati da 2 a **zero**. Gli slug sono unici in tutta la wiki, quindi la forma
+  breve non e' mai ambigua. **Regola: si scrive sempre `[[nome-pagina]]`.**
+- **Il `related` del frontmatter va scritto in linea.** Una fonte lo aveva a **elenco YAML su
+  piu' righe con i wikilink dentro**: il parser non lo legge, e la pagina era fuori dal grafo
+  **fin dall'ingestione**, senza nessun errore da nessuna parte.
+- **Il grafo e' in cache:** recepisce le pagine nuove ma non subito ogni modifica. Per
+  vederlo aggiornato conviene riavviare l'app.
+- **L'app scrive pagine da sola, e sbaglia cartella.** Ha prodotto un **doppione** della
+  scheda di IRP dentro `concepts/` con `type: entity`. Fuso e rimosso.
+- **`index.md`, `log.md` e `overview.md` non sono vettorizzate** ("aggregate wiki pages …
+  are not vector-indexed") e **i loro collegamenti non contano** per il calcolo delle pagine
+  orfane: un rinvio dall'indice non basta a togliere una pagina dagli orfani.
+- **Louvain c'e', e la verifica che avevo fatto non valeva.** Cercare stringhe
+  nell'eseguibile non prova niente: **il frontend e' compresso dentro il binario**, tanto che
+  nemmeno "Orphan Page" o "Deep Research" — che si vedono nell'interfaccia — compaiono nel
+  `grep`. Louvain gira sul grafo dei collegamenti: **e' esattamente cio' che le due
+  correzioni qui sopra hanno migliorato.**
 - **Nessuna interfaccia via HTTP:** il frontend vive nella webview di Tauri, da cui il VNC.
 - **Accumula per collegamento, non per riscrittura:** per sapere tutto su un'entita' un
   agente **deve seguire i link**.
+
+## Come funziona la ricerca — misurato nella sessione #7
+
+**Tre motori in una sola chiamata**, e ognuno trova cio' che gli altri perdono. La risposta
+riporta i contributi separati: `mode=hybrid, tokenHits, vectorHits, graphHits`.
+
+| Domanda di prova | parole | vettori | grafo |
+|---|---|---|---|
+| categoria di peso di Angelo Morejon | 76 | 3 | 3 |
+| quanto pesa e in che divisione combatte il nostro atleta di punta | 76 | 7 | 2 |
+| chi paga per apparire a bordo ring | 74 | 10 | 2 |
+| *xylophone quantistico* (domanda assurda) | **0** | 6 | 3 |
+
+- **I vettori funzionano davvero.** La seconda domanda non contiene **nessuna** parola delle
+  pagine — ne' *Morejon*, ne' *categoria*, ne' *bridgerweight* — e restituisce comunque
+  `synthesis/categoria-di-peso-morejon` per primo.
+- **Il grafo porta dentro pagine che il testo non troverebbe.** In una prova un risultato e'
+  arrivato marcato `[graph]` invece che `[wiki]`: era li' **solo perche' collegato**.
+- **TRAPPOLA: i vettori non dicono mai "non ho trovato niente".** Alla domanda assurda hanno
+  risposto con sei risultati. **La differenza la fa il punteggio:** ~0,016 contro ~0,032
+  delle domande vere, cioe' la meta'. **Un agente che riceve punteggi bassi e tutti uguali
+  deve rispondere "la wiki non lo sa"**, non riportare cio' che ha trovato.
+
+**Perche' una pagina si trovi servono tre cose indipendenti**, e ne basta una rotta per
+perderla: scritta bene (parole), **riembeddata dopo ogni modifica** (vettori), collegata
+(grafo).
+
+## Le due porte d'ingresso dei documenti
+
+Portano **alla stessa coda**, ma servono a due situazioni diverse.
+
+- **`raw/sources/`** — una cartella sul disco. Ci si copia un file e l'app lo ingerisce da
+  sola (`autoIngest: true`, estensioni md/txt/pdf/docx/pptx/xlsx/html/csv, max 100 MB). **E'
+  cosi' che sono entrati tutti e otto i nostri documenti.**
+- **`POST /clip`** — una chiamata di rete con titolo e contenuto. **Serve a chi non ha il
+  disco sotto mano**: un agente sul server non puo' copiare un file nella nostra cartella,
+  ma puo' mandare un messaggio. Per lui e' l'unica via.
+
+**Da verificare, e conta:** se `/clip` lasci davvero un file dentro `raw/sources/`. Il
+meccanismo di aggiornamento — *si modifica il sorgente e si rilancia il rescan* — funziona
+**solo se un file sorgente esiste**. Se `/clip` non lo lascia, un agente remoto potrebbe
+**depositare ma non aggiornare**, e ogni suo aggiornamento diventerebbe un documento nuovo
+che affianca pagine invece di riscriverle. Si prova in due minuti con un documento minuscolo.
 
 ## Da decidere prima di S5 — media e post
 Invariato dalla sessione #4: i byte pesanti non entrano in llm_wiki (Drive tiene i file, la
@@ -176,7 +423,42 @@ due in questa.
   ma serve solo se un giorno si ingerira' sul server.
   *Quando:* subito, se mai si ingerira' altrove che in locale.
 
-## Decisioni prese in questa sessione
+## Decisioni prese nella sessione #7
+- **I collegamenti si scrivono sempre in forma breve**, `[[nome-pagina]]`. I nomi sono unici
+  in tutta la wiki, quindi non e' mai ambigua; la forma con la cartella **non si risolve**.
+- **Il `related` si scrive in linea**, mai a elenco su piu' righe.
+- **Un record senza data non si pubblica.** Vale per Morejon e per chiunque: un numero senza
+  la data a cui si riferisce invecchia in silenzio.
+- **Dal loop delle metriche in wiki non entra il report, entra la regola.** Un report
+  mensile e' **rigenerabile** da Postgres piu' la wiki, e salvarlo creerebbe una pagina che
+  invecchia dal giorno dopo — lo stesso accumulo che aveva gonfiato `queries/` a ventidue.
+  In wiki va la **regola operativa** che il report ha prodotto (*"i caroselli di vita
+  personale rendono molto e si consumano: non piu' di uno al mese"*), non il numero che la
+  giustifica. Le cinque macro-categorie in `purpose.md` sono gia' esattamente questo, scritte
+  a mano: **il loop serve a riscriverle con i numeri veri al posto dell'intuizione.**
+- **Il Curatore riscrive pagine, non ingerisce.** Per i concorrenti non c'e' nessun documento
+  da digerire: si scrive il markdown e si chiama `embed_page`. **L'ingestione resta per i
+  documenti che arrivano da fuori.** *Eccezione:* la **prima volta** che una famiglia di
+  pagine non esiste ancora — i concorrenti oggi — conviene ingerire un documento, perche'
+  crea pagine, frontmatter e collegamenti in un colpo solo.
+- **I documenti scritti da noi hanno nome stabile.** Per i concorrenti:
+  `raw/sources/concorrenti-veneto.md`, che si **modifica** ogni mese seguito da un rescan.
+  Non `2026-09_Analisi...`, `2026-10_Analisi...`: ogni file nuovo sarebbe una fonte nuova e
+  affiancherebbe pagine invece di aggiornarle.
+
+## Decisioni prese nella sessione #6
+- **I documenti vecchi non si modificano all'origine e le correzioni non passano da
+  documenti nuovi.** Si corregge il sorgente, oppure la pagina con `embed_page`.
+- **Due regimi di denominazione**, uno per i documenti esterni e uno per i nostri.
+- **Deep Research si accende e resta acceso.** Il rischio — testo dal web aperto verso un
+  modello che scrive in wiki — **e' stato segnalato e accettato dall'utente**. Serve una
+  chiave del provider (S16). Nel frattempo la ricerca sulle segnalazioni la facciamo noi,
+  con controllo umano prima che il contenuto entri in wiki.
+- **Backup della wiki come task a se' (S15)**, subito dopo la costruzione della wiki.
+- **NB = NewBoxe:** il business plan appartiene alla wiki della palestra, non a quella di
+  IRP. Gli spunti che contengono sia IRP sia Newboxe vanno **spezzati in due**.
+
+## Decisioni prese nella sessione #5
 - **Si ingerisce in locale e si carica sul server.** Costa meno (la scrittura non paga
   token), le impostazioni sono giuste, e il server resta un lettore per gli agenti.
 - **La vecchia wiki di prova si tiene** come archivio: risponde bene e pesa 1,3 MB.
