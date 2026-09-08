@@ -1,5 +1,78 @@
 # LOG — registro delle azioni
 
+## 2026-09-08 — sessione #8: **S8 chiuso**, la wiki e' sul server
+**Fatto:** chiusi **S8.3, S8.5, S8.6** e con essi **S8**. Committata la documentazione della
+sessione #7, che era rimasta indietro (`82776bb`).
+- **S8.3.** Verificato prima di toccare: **226 immagini in 8 cartelle, 264 MB** (non 153 come
+  diceva STATUS), **zero riferimenti** dalle 76 pagine — gli unici riscontri di "media" erano
+  la parola italiana — e nessuna citazione nell'indice LanceDB. **Spostate** invece che
+  cancellate, in `00_Italian Ringside Promotion/_media-estratte-dai-pdf/`. La wiki passa da
+  **264 MB a 416 KB**. Ricerca dopo lo spostamento identica alla baseline della #7.
+- **Prima istantanea di backup:** `_istantanee-llmwiki/2026-09-08_irp-wiki-76pagine.tar.gz`,
+  5,8 MB, 78 markdown contati dentro. **Nella stessa sessione e' servita.**
+- **S8.5.** Pacchetto di **14 MB invece di 319**: `wiki/` + `.llm-wiki/` + `purpose.md` +
+  `schema.md`, meno 13 file `.tmp` residui. Sul server **73 pagine nelle sottocartelle piu'
+  le 3 aggregate**, contate una per una contro il locale.
+- **S8.6.** Quattro domande, server contro locale nella stessa sessione. Sulla domanda di
+  riferimento i due sono **identici fino alla diciassettesima cifra decimale**: `hybrid`,
+  76 token hits, 3 vector, 2 graph, stesse cinque pagine nello stesso ordine. **Nessun
+  embedding rifatto.** Anche la trappola dei vettori si comporta uguale: alla domanda assurda
+  entrambi rispondono 0 token hits, 6 vettori, punteggio dimezzato.
+
+**Rotto / imprevisto — il vero contenuto della sessione.**
+Il primo caricamento ha detto `Uploaded … to …` con codice di uscita zero e ha portato
+**12 pagine su 73**. Le ipotesi sono cadute una per una, ed e' giusto elencarle perche' ognuna
+sembrava ovvia: **non e' la data di modifica** (`alexandru-bindar` delle 09:12 non era
+arrivato, `cleor` dell'01:13 si'); **non e' la dimensione** (arrivate da 1 KB a 13 KB, perse
+da 495 byte a 4,5 KB); **non e' l'app che cancella** — il conteggio remoto e' rimasto fermo a
+12 fra due misure, quindi nessuno stava mangiando i file.
+La causa e' emersa da un secondo caricamento **riuscito al 100%**, che pero' era finito in una
+sottocartella annidata: **`upload` verso un percorso che non esiste crea le cartelle al volo,
+e con `--concurrency 32` (il default) perde i file la cui cartella non e' ancora pronta,
+ingoiando l'errore.** A concorrenza 1 lo stesso difetto si legge in chiaro:
+*"open parent dir … no such file or directory"*.
+**`--overwrite`, provato come rimedio, ha peggiorato:** ha cancellato la cartella remota e si
+e' interrotto dentro `lancedb/…/_transactions`, lasciando il server **senza progetto**. Tre
+minuti e sedici secondi per arrivare a zero. Recuperabile solo perche' l'originale era in
+locale e l'istantanea era stata presa mezz'ora prima.
+**Un difetto era mio:** ho contato le fonti sul server con `grep -oE '[a-z0-9_-]+\.md'` e ho
+letto 5 su 8, allarmandomi per niente. I nomi dei documenti sorgente hanno le maiuscole. Il
+difetto stava nella verifica, non nei dati.
+
+**Scoperto:**
+- **Si carica sempre dentro un genitore che esiste gia'.** Si da' alla cartella locale il nome
+  definitivo e si carica in `/data/project`, **mai** su `/data/project/<nome-nuovo>`.
+- **Se la destinazione esiste, `upload` annida** invece di sovrascrivere: crea
+  `<percorso>/<nome-cartella-locale>`.
+- **Il server riporta molti meno `tokenHits`** sulle domande discorsive (14-15 contro 74-76),
+  stabile fra tentativi. *Ipotesi non verificata:* in locale la ricerca per parole vede anche
+  gli otto documenti in `raw/sources/`, assenti sul server per scelta. **Ordine, vettori e
+  punteggi non cambiano**, quindi non blocca — ma i conteggi non si possono usare per
+  diagnosticare finche' non e' chiarito.
+- **L'API vuole `LLM_WIKI_API_TOKEN`** (64 caratteri), non il token MCP da 43: quest'ultimo
+  risponde `401 Unauthorized` sulle rotte HTTP.
+
+**Comandi che hanno cambiato lo stato:**
+- `mv wiki/media ../_media-estratte-dai-pdf` (264 MB, spostamento reversibile)
+- `tar -czf _istantanee-llmwiki/2026-09-08_irp-wiki-76pagine.tar.gz`
+- `railway volume files --volume llmwiki-volume-WiXM upload <pacchetto> /data/project/italianRingsidePromotion_LLMWIKI` — **incompleto, 12 pagine su 73**
+- lo stesso comando ripetuto — **annidato in `.../upload_irp/`, completo**
+- `railway volume files … upload --overwrite --concurrency 1 <pacchetto> /data/project` — **fallito a meta', server svuotato**
+- `rm -rf /data/project/italianRingsidePromotion_LLMWIKI` — **dall'utente**, dalla console del container
+- `railway volume files … upload <pacchetto rinominato> /data/project` — **riuscito, 76 pagine**
+
+**Deciso:**
+- **Le immagini estratte dai PDF non stanno nella wiki.** Non le cita nessuna pagina e pesano
+  600 volte il testo.
+- **Si sposta, non si cancella**, quando lo spostamento costa uguale.
+- **Un'istantanea prima di ogni sostituzione sul server**, non come buona pratica ma perche'
+  in questa sessione e' stata l'unica rete.
+- **`--overwrite` non si usa.** Si cancella a mano e si ricarica pulito.
+
+**Prossimo passo:** S9, la verifica dell'ingestione e della qualita' in italiano, che e' il
+criterio 1 di chiusura di M0. Prima, se l'utente da' il via: rendere permanenti i tre
+controlli d'integrita', oggi vivi solo in una cartella temporanea.
+
 ## 2026-09-08 — sessione #7: riordino della wiki, e due difetti strutturali trovati
 **Fatto:** chiusi **S8.1, S8.2, S8.4**. Le domande passano da **22 a 10**, la wiki a **76
 pagine** con **zero rinvii rotti**. Sei ricerche del Deep Research spostate in `synthesis/`

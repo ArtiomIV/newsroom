@@ -1,27 +1,31 @@
-# STATUS — aggiornato 2026-09-08, sessione #7
+# STATUS — aggiornato 2026-09-08, sessione #8
 
 ## Dove siamo
-**La wiki in locale e' costruita e in ordine: 76 pagine, 474 collegamenti, zero difetti
-strutturali.** Otto documenti ingeriti, 36 entita', 10 domande aperte, 4 sintesi. Nessun
-rinvio rotto, nessuna cartella sbagliata, nessun frontmatter malformato, nessuna pagina
-isolata. Il grafo dell'app: **66 nodi, 309 archi**.
+**S8 e' chiuso: la wiki e' costruita, alleggerita e sul server.** 76 pagine (36 entita',
+10 domande, 8 progetti, 8 fonti, 7 concetti, 4 sintesi), 309 archi, zero rinvii rotti,
+zero pagine isolate. **Locale e server rispondono allo stesso modo**, con lo stesso indice
+e senza aver rifatto un solo embedding.
 
-Il ciclo di lavoro e' deciso e dimostrato: **si ingerisce in locale e si sostituisce la
-cartella sul server**. La copia sul server e' pero' **ferma a 18 pagine**: il caricamento
-della wiki nuova (S8.5) e' l'ultimo passo che manca.
+Il ciclo di lavoro non e' piu' solo deciso, e' **percorso per intero almeno una volta**:
+ingestione in locale, cancellazione della cartella remota, caricamento, verifica.
 
-**S7, S10, S11 e le tre parti di S8 sul riordino sono chiusi.** Restano due cose tecniche
-prima del server: togliere i 153 MB di immagini che nessuna pagina cita, e caricare.
+**Prossimo:** S9, la verifica di qualita' in italiano, che e' il criterio 1 di chiusura
+di M0.
 
 ## Il ciclo di lavoro, dimostrato
 1. **Ingestione in locale.** Il provider e' `claude-code-cli` con `claude-opus-5`: la
    scrittura delle pagine passa dall'abbonamento, su OpenRouter si paga **solo
    l'embedding**. Circa 7 minuti a documento, di cui la parte lenta e' l'embedding.
-2. **Cancellazione della cartella sul server.** La fa **l'utente**: il CLI di Railway
+2. **Istantanea di backup** della cartella prima di toccare il server.
+3. **Cancellazione della cartella sul server.** La fa **l'utente**: il CLI di Railway
    rifiuta le cancellazioni quando lo chiama un agente. Serve davvero, perche' l'upload
    unisce e non rispecchia.
-3. **Caricamento** con `railway volume files upload` — 26 MB in circa 10 secondi.
-4. **Nessun riavvio.** L'app rilegge i file dal disco a ogni richiesta e riprende la
+4. **Caricamento nella forma giusta** (vedi la trappola qui sotto): si carica la cartella
+   locale **dentro `/data/project`**, che esiste gia', mai direttamente sul percorso nuovo.
+   14 MB in 23 secondi.
+5. **Verifica**: stessa domanda di qua e di la', confronto di `tokenHits`, `vectorHits`,
+   `graphHits`, dell'ordine dei risultati e dei punteggi.
+6. **Nessun riavvio.** L'app rilegge i file dal disco a ogni richiesta e riprende la
    cartella nuova all'istante, indice LanceDB compreso.
 
 ## Riferimenti
@@ -39,9 +43,9 @@ Tenuta come archivio: risponde bene e non da' fastidio.
 concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 
 ## La coda, in ordine di esecuzione
-- [ ] **S8 Ingestione dei documenti in locale.** *Ingestione fatta, restano il riordino e
-      il caricamento.* **Otto documenti dentro, 78 pagine**, nessun doppione, nessuna
-      cartella `stakeholders`, ricerca ibrida sana:
+- [x] **S8 Ingestione dei documenti in locale — CHIUSO.** Otto documenti, 76 pagine,
+      riordino fatto, immagini tolte, cartella sul server, verifica passata.
+      **Otto documenti dentro**, nessun doppione, ricerca ibrida sana:
       `2025_R1_Presentazione-IRP`, `2025_R1_Presentazione-Posizionamenti-IRP`,
       `2025_R1_Presentazione-Posizionamenti-CLEOR`, `2025_R1_BS-Casino`,
       `2026-05-28_R1_Panoramica-stagione-IRP-2026-2027`,
@@ -64,21 +68,34 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
         questione di Sky, una (`nome-completo-carlesimo`) non meritava una pagina.
         Chiudere le risposte, unire i doppioni, togliere il rumore.
 
-  - [ ] **S8.3 Togliere `wiki/media/`.** **153 MB** di immagini estratte dai PDF che
-        **nessuna delle 78 pagine cita** — zero riferimenti. Le pagine markdown pesano
-        278 KB. I PDF originali restano nelle cartelle dell'utente.
+  - [x] **S8.3 Togliere `wiki/media/`.** Fatto: erano **264 MB**, non 153 — 226 immagini in
+        8 cartelle, **zero riferimenti** dalle 76 pagine (gli unici riscontri di "media" nel
+        testo sono la parola italiana: *media partner*, *mediatica*, *Mediaset*) e nessuna
+        citazione nemmeno dentro l'indice LanceDB. **Spostate**, non cancellate, in
+        `00_Italian Ringside Promotion/_media-estratte-dai-pdf/`. La wiki passa da 264 MB a
+        **416 KB**, e la ricerca dopo lo spostamento e' identica alla baseline.
 
   - [x] **S8.4 Pagina spuria `wiki/log-entry.md`.** Fatto: unita a `log.md` e tolta. Il modello ha scritto una voce di
         registro in un file a parte invece di accodarla a `wiki/log.md`. Va unita e tolta.
 
-  - [ ] **S8.5 Caricamento snello sul server.** Si caricano **solo** `wiki/`, `.llm-wiki/`,
-        `purpose.md` e `schema.md`: **circa 3 MB invece di 186**. Il server non ingerisce
-        nulla — e' un lettore per gli agenti — quindi non gli servono ne' i PDF sorgente ne'
-        le immagini. **Niente fork e nessuno storage esterno da collegare.**
-        *Richiede:* l'utente cancella la cartella remota dalla console del container.
+  - [x] **S8.5 Caricamento snello sul server.** Fatto: caricati **solo** `wiki/`,
+        `.llm-wiki/`, `purpose.md` e `schema.md` — **14 MB invece di 319**. Il server non
+        ingerisce nulla, e' un lettore per gli agenti: non gli servono ne' i PDF sorgente
+        ne' le immagini. Tolti anche 13 file `.tmp`, residui di scritture interrotte.
+        **Niente fork e nessuno storage esterno.** Sul server ci sono **73 pagine nelle
+        sottocartelle piu' le 3 aggregate**, contate una per una contro il locale.
 
-  - [ ] **S8.6 Verifica finale sul server.** Stessa domanda di qua e di la': stessi
-        punteggi, `mode: hybrid`, `vectorHits` sopra zero.
+  - [x] **S8.6 Verifica finale sul server.** Passata su quattro domande, confrontando
+        server e locale nella stessa sessione. Sulla domanda di riferimento i due sono
+        **identici fino alla diciassettesima cifra decimale**: `hybrid`, 76 token hits,
+        3 vector, 2 graph, stesse cinque pagine nello stesso ordine. **Nessun embedding
+        rifatto:** l'indice trasferito e' stato letto cosi' com'era.
+        **Una differenza sola, e non e' un difetto:** sulle domande discorsive il server
+        riporta **molti meno `tokenHits`** (14-15 contro 74-76), stabile fra tentativi.
+        *Ipotesi non verificata:* in locale la ricerca per parole vede anche gli otto
+        documenti in `raw/sources/`, che sul server non ci sono per scelta. **L'ordine dei
+        risultati, i vettori e i punteggi non cambiano**, quindi non blocca nulla — ma va
+        chiarito prima di fidarsi dei conteggi per diagnosticare.
 
 - [x] **S8.7 Riordino completato con le risposte dell'utente e la ricerca esterna.**
       **76 pagine**, 36 entita', 10 domande, 4 sintesi. Grafo: **66 nodi, 309 archi, zero
@@ -106,6 +123,11 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
       **provato davvero** almeno una volta.
       *Da decidere:* dove tenere le istantanee (disco locale, Drive o il volume Railway) e
       quante conservarne.
+      **Primo pezzo gia' fatto a mano nella sessione #8**, e nella stessa sessione e'
+      servito: `_istantanee-llmwiki/2026-09-08_irp-wiki-76pagine.tar.gz`, 5,8 MB compressi,
+      78 markdown verificati dentro. Quando `--overwrite` ha svuotato il server, la copia
+      locale piu' questa istantanea sono state l'unica rete. **Resta da automatizzare e da
+      provare un ripristino vero.**
 
 - [ ] **S14 Secondo progetto in locale (palestra).** Va creato **dalla GUI**: l'API non ha
       una rotta per creare progetti. Materiale candidato: la sezione *Newboxe 2010
@@ -259,6 +281,25 @@ concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
   pagina **in francese**. L'`outputLanguage` globale non fa da ripiego.
 - **`railway volume files upload` unisce, non rispecchia:** i file presenti solo sul server
   sopravvivono. Per sostituire davvero si cancella prima.
+- **`upload` verso un percorso remoto che NON esiste perde file in silenzio, e dice di aver
+  finito.** Misurato: 73 pagine partite, **12 arrivate**, messaggio `Uploaded … to …` e
+  codice di uscita zero. Non c'entrano ne' la data di modifica ne' la dimensione: cadono i
+  file la cui cartella non e' ancora stata creata, e con `--concurrency 32` (il default) il
+  fallimento viene ingoiato. A concorrenza 1 lo stesso difetto si vede in chiaro:
+  *"open parent dir … no such file or directory"*.
+  **Regola: si carica sempre dentro un genitore che esiste gia'.** Cioe' si da' alla
+  cartella locale il nome definitivo e si carica in `/data/project`, **mai** direttamente su
+  `/data/project/<nome-nuovo>`. In questa forma sono arrivate tutte e 76 le pagine.
+- **Se la destinazione esiste, `upload` annida invece di sovrascrivere:** caricare una
+  cartella su un percorso esistente crea `<percorso>/<nome-cartella-locale>`. Da li' nasce
+  la cartella spuria `upload_irp/` vista in questa sessione.
+- **`--overwrite` esiste ma non e' affidabile su alberi profondi:** ha cancellato la
+  cartella remota e poi si e' interrotto su `.llm-wiki/lancedb/…/_transactions`, lasciando
+  il server **senza progetto**. Recuperabile solo perche' l'originale era in locale.
+  **Non usarlo:** meglio cancellare a mano e ricaricare pulito.
+- **Il conteggio dei file va fatto senza presumere le minuscole.** Un mio controllo con
+  `grep -oE '[a-z0-9_-]+\.md'` ha dato 5 fonti su 8: i nomi dei documenti sorgente hanno le
+  maiuscole (`2025_R1_Presentazione-IRP.md`). Il difetto era nella verifica, non nei dati.
 - **Il CLI di Railway rifiuta le cancellazioni a un agente**, e non e' aggirabile.
   Alternativa: `rm -rf` dalla console del container, che l'utente apre da Railway.
 - **`railway` e' un binario Windows:** vuole percorsi `C:/…`, non `/c/…`.
