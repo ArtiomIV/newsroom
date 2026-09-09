@@ -102,6 +102,10 @@ lasciare acceso.
       ingestione headless verificata.
 
 ## Decisioni prese in questa sessione
+- **Una regola scritta in un posto solo non regge.** Provate quattro trappole sulla wiki:
+  hanno tenuto le due scritte in **due pagine diverse** (la regola e la fonte che la ripete),
+  e' caduta quella che stava solo nella scheda della promotion. Da qui le due regole nuove in
+  `schema.md` e la tabella di precedenza in `purpose.md`.
 - **Le pagine si possono cancellare**, purche' si tolgano prima tutti i rinvii: fatto cosi' il
   Lint non scioglie niente. E **non lasciano vettori orfani** — verificato su otto pagine.
 - **L'istantanea si prende prima di ogni cancellazione**, non solo prima delle ingestioni.

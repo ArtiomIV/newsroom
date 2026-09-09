@@ -68,6 +68,30 @@ fornisce**, quindi non e' un buco ma un limite; il marchio da esporre e' **CardT
 E-Vent, De Zuani e BCC Veneta erano sponsor **di Gloves of Glory 4**. Confermato che
 GoG5 e GoG6 sono **entrambi nel 2027**.
 
+**Prova delle trappole, e cosa ha insegnato.** Interrogata la wiki su quattro regole che
+dovevano reggere. **Hanno tenuto le due scritte in piu' di un posto** — la piattaforma TV, che
+ha un concetto suo, e i benchmark del pitch casino', che stanno nella scheda IRP **e** nella
+pagina della fonte. **E' caduta quella scritta in un posto solo:** il calendario 2027 era
+corretto nella scheda della promotion, ma `gloves-of-glory-6` diceva ancora **aprile 2027**
+— che e' la data di GoG5 — e `gloves-of-glory-5` si chiedeva ancora se l'evento fosse stato
+cancellato o riassorbito. Ed e' la pagina dell'evento quella che si apre per sapere quando si
+tiene.
+Trovato anche un errore secco: **"nessun evento nel 2026"**, mentre il 2026 e' l'anno di
+Gloves of Glory 4. Chi l'ha scritto intendeva "nessun altro", ma le frasi si leggono da sole.
+
+**Tre regole nuove, nate da li'.** In `schema.md`: **si cerca il valore vecchio in tutta la
+wiki** prima di dichiarare aggiornato un dato, e **un dato superato non si cancella, si marca
+dove sta**; le **negazioni assolute portano il loro perimetro**, con gli esempi affiancati.
+In `purpose.md`: una **tabella di precedenza** — chi comanda su data e sede (la pagina
+dell'evento), sul record (la pagina dell'atleta), su una regola (il concetto o la decisione)
+— piu' la regola che **le pagine delle fonti non si aggiornano quando cambia la realta'**: si
+annota accanto che sono superate, perche' la traccia di cio' che credevamo prima serve a
+capire perche' un contenuto vecchio diceva un'altra cosa.
+
+**Due controlli nuovi nello script**, che avrebbero preso da soli due difetti di stanotte:
+**slug uguali in cartelle diverse** e **pagine raggiungibili solo dall'indice**. Provati su
+NewBoxe, dove trovano subito 30 collegamenti in forma lunga e un rinvio rotto.
+
 **Prossimo passo:** S21, il ritrasferimento sul server — **su via libera dell'utente**, col
 pacchetto rigenerato subito prima e i controlli rilanciati.
 
