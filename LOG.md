@@ -32,7 +32,7 @@ Ripristino: i 7 rinvii ripresi dall'**archivio della sessione precedente**, che 
 risposte **smentiscono cose che ho scritto io oggi in `purpose.md`**: il claim delle "10
 societa' FPI" e' **vero**, e gli sponsor principali sono **cinque**, non due. Vanno corrette
 per prime. C'e' anche un **conflitto di date** da chiarire con lui: dice che nel 2025 si e'
-tenuta solo Gloves of Glory 4, ma in wiki GoG4 risulta del **18 aprile 2026**.
+Glory 3 a San Bonifacio (PalaFerroli) e Gloves of Glory 2 a Valeggio sul Mincio. GoG4 resta del 2026.
 
 **Prossimo passo:** S25.
 

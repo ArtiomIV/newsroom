@@ -124,14 +124,26 @@ non un'eccezione, e cambia come si raccontano quegli eventi.
 arrivera' piu' avanti. *L'utente lascia a noi la scelta:* cancellare la pagina e le sue
 relazioni, oppure tenerla. **Attenzione:** cancellarla fa sciogliere i collegamenti dal Lint.
 
-### 5. Il 2025 — una sola manifestazione, e c'e' un CONFLITTO DI DATE
-L'utente: **"nel 2025 si e' tenuta una manifestazione sola, la Gloves of Glory 4"**, con lo
-stesso link del punto 2.
-**Ma la wiki dice che GoG4 e' del 18 aprile 2026, a Padova.** O la data in wiki e' sbagliata,
-o e' un lapsus. **Va chiarito con lui prima di toccare le pagine**, perche' da quella data
-dipendono il calendario e i contenuti retrospettivi.
-Sul sito ci sono anche gli altri eventi: si possono guardare uno per uno, chiedendogli
-conferma evento per evento.
+### 5. Il 2025 — DUE eventi, entrambi in provincia di Verona
+Risposta corretta dall'utente subito dopo: aveva confuso gli anni. **Nessun conflitto di
+date: Gloves of Glory 4 resta del 18 aprile 2026, a Padova.**
+
+Nel **2025** si sono tenuti **due** eventi:
+- **Gloves of Glory 3** — **San Bonifacio (Verona), PalaFerroli**;
+- **Gloves of Glory 2** — **Valeggio sul Mincio (Verona)**.
+
+**Il PalaFerroli e' anche la sede del primo evento**, [[gloves-of-glory-1]]: due gala su
+quattro nello stesso posto, il che lo rende una sede ricorrente e non un ripiego — va
+scritto nella sua pagina.
+
+Cade quindi anche l'ipotesi delle date annunciate dal deck BS Casino (Castelnuovo,
+Villafranca, Padova): **il consuntivo 2025 e' questo**. La domanda
+`date-2025-irp-castelnuovo-villafranca-padova` si chiude con queste due righe, annotando che
+il documento era **materiale prospettico** e che le sedi annunciate non coincidono col
+tenutosi.
+
+Gli esiti dei singoli match sono sul sito, evento per evento; l'utente e' disponibile a
+confermare caso per caso.
 
 ### 6. Sponsor — tre nomi nuovi
 Oltre a [[cleor]] e [[4emme]], **principali**:
