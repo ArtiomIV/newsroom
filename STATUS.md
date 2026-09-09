@@ -62,6 +62,12 @@ procedura di trasferimento, come si aggiorna la wiki, come lavora l'ingestione, 
   bisogno della LAN.
 - **`/data/progetto`**, cartella vuota dalla sessione #2, e' ancora sul volume.
 - **Documenti sensibili del vault IRP** (contratti, schede atleta): restano fuori.
+- **Le tre aziende sponsor nuove non sono confermate da nessuno**: ragione sociale, sedi e
+  attivita' vengono da fonti pubbliche esterne del 9 settembre 2026, non dalla promotion ne'
+  dalle aziende. **Non si usano in materiale formale** — brand kit, presentazioni, pitch —
+  finche' non le conferma qualcuno. *Da fare subito dopo il trasferimento:* la cautela e'
+  scritta nelle schede di [[termoidraulica-cappellato]] e [[aircorporate]] ma **manca in
+  quella di CardTrader Zero**.
 
 ## I due anelli che solo il fork puo' chiudere
 - [ ] **S23 Risolvere le segnalazioni da fuori.** Un agente le **legge** ma non puo' chiuderle:
