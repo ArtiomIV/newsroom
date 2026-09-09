@@ -1,27 +1,40 @@
 # STATUS — aggiornato 2026-09-10, sessione #11
 
 ## Dove siamo
-**La wiki IRP in locale e' completa e pulita: 83 pagine, zero nodi isolati**, zero rinvii rotti, zero collegamenti con la cartella davanti, zero `related`
-malformati. Le nove risposte dell'utente sono dentro, **undici domande sono chiuse davvero** —
+**La wiki IRP in locale e' completa e pulita: 83 pagine, zero nodi isolati**, zero rinvii
+rotti, zero collegamenti con la cartella davanti, zero `related` malformati, zero slug
+doppi, zero pagine raggiungibili solo dall'indice. Le nove risposte dell'utente sono dentro, **undici domande sono chiuse davvero** —
 risposta portata nella pagina che serve e pagina della domanda tolta — e **ne resta una**,
 quella sui titoli di Gloves of Glory 5 e 6, che si risolve quando i match-up saranno
 finalizzati.
 
-**Il server e' indietro:** ha ancora 79 pagine, di cui tre spurie, e aspetta il trasferimento.
-**L'utente decide quando**, e il pacchetto si rigenera immediatamente prima.
+**Il server e' indietro:** ha ancora 79 pagine, di cui tre spurie. **Il pacchetto giusto e'
+gia' sul volume**, caricato a fine sessione: mancano solo i cinque comandi dalla console del
+container, che li lancia l'utente.
 
 **Il sapere operativo su llm_wiki non sta piu' qui:** e' in `docs/OPERATIVO_LLM_WIKI.md` —
 procedura di trasferimento, come si aggiorna la wiki, come lavora l'ingestione, le trappole.
 
 ## In corso
-- [ ] **S21 Ritrasferire IRP sul server.** Il locale e' cambiato molto: il pacchetto va
-      rifatto. Toglie anche le tre pagine spurie `t-20260908*` nate da un mio sondaggio di
-      `/clip` in produzione. *Chiuso quando:* 83 pagine sul server, dimensioni identiche file
-      per file, grafo identico. **Aspetta il via libera dell'utente.**
+- [ ] **S21 Ritrasferire IRP sul server — il pacchetto e' pronto sul volume.**
+      `/data/irp.tar.gz`, **46.415.717 byte**, hash
+      `4f260addbb62b0ebe9ca82ea27419046b396998f2990bb69b0172194e7e6b8bc`, 83 pagine dentro,
+      con le correzioni su Gloves of Glory 5 e 6. **Ha sostituito un archivio precedente
+      (`28d4c8f5…`) che conteneva le date sbagliate: quello non esiste piu'.**
+      *Restano i cinque comandi dalla console del container* — verifica dell'hash, estrazione
+      in `/data/.staging`, conteggio a 83, `rm` + `mv`, pulizia — descritti in
+      `docs/OPERATIVO_LLM_WIKI.md`. Li lancia l'utente: il token di progetto non apre la shell.
+      **Da verificare per prima cosa alla ripresa:** se l'utente abbia gia' estratto qualcosa,
+      guardando cosa c'e' in `/data/project/italianRingsidePromotion_LLMWIKI`.
+      *Chiuso quando:* 83 pagine sul server, dimensioni identiche file per file, grafo
+      identico nelle due direzioni, quattro ricerche identiche.
 
 ## Prossimi (in ordine)
 - [ ] **S9 Verifica della qualita' in italiano.** *E' il criterio 1 di chiusura di M0.*
-- [ ] **S15 Backup della wiki, automatizzato.** Due livelli: le pagine markdown in git, la
+- [ ] **S15 Backup della wiki, automatizzato.** **L'utente ha deciso il 10 settembre 2026 di
+      rimandare la parte git: si fa, ma non adesso.** Oggi la storia della wiki vive in
+      quattro istantanee compresse e nelle annotazioni dentro le pagine — leggibile, ma non
+      navigabile file per file. Due livelli: le pagine markdown in git, la
       cartella intera in istantanee compresse fuori da git — sono l'unico modo di ripristinare
       **senza rifare l'embedding**. In questa sessione le istantanee manuali hanno salvato il
       lavoro due volte. *Chiuso quando:* uno script fa entrambe e **un ripristino e' stato

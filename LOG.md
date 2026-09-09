@@ -92,6 +92,17 @@ capire perche' un contenuto vecchio diceva un'altra cosa.
 **slug uguali in cartelle diverse** e **pagine raggiungibili solo dall'indice**. Provati su
 NewBoxe, dove trovano subito 30 collegamenti in forma lunga e un rinvio rotto.
 
+**Fine sessione: il pacchetto giusto e' sul volume.** Le cinque correzioni avevano lasciato
+sul volume un archivio con le date sbagliate — una trappola pronta a scattare alla prossima
+estrazione. Rigenerato e ricaricato: `/data/irp.tar.gz`, 46.415.717 byte, hash
+`4f260add…b8bc`, 83 pagine, GoG6 a novembre. **Restano solo i cinque comandi dalla console
+del container**, che lancia l'utente.
+
+**Rimandato per decisione dell'utente:** la wiki in git (S15). Oggi la storia vive nelle
+annotazioni dentro le pagine, nelle pagine delle fonti — che non si aggiornano mai quando
+cambia la realta' — e in quattro istantanee datate. Leggibile, ma non navigabile file per
+file.
+
 **Prossimo passo:** S21, il ritrasferimento sul server — **su via libera dell'utente**, col
 pacchetto rigenerato subito prima e i controlli rilanciati.
 
