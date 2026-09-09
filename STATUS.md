@@ -1,11 +1,11 @@
 # STATUS — aggiornato 2026-09-10, sessione #11
 
 ## Dove siamo
-**La wiki IRP in locale e' completa e pulita: 86 pagine, 81 nodi, 460 archi, zero nodi
-isolati**, zero rinvii rotti, zero collegamenti con la cartella davanti, zero `related`
-malformati. Le nove risposte dell'utente sono dentro, **otto domande sono chiuse davvero** —
-risposta portata nella pagina che serve e pagina della domanda tolta — e ne restano quattro,
-tutte per la promotion.
+**La wiki IRP in locale e' completa e pulita: 83 pagine, zero nodi isolati**, zero rinvii rotti, zero collegamenti con la cartella davanti, zero `related`
+malformati. Le nove risposte dell'utente sono dentro, **undici domande sono chiuse davvero** —
+risposta portata nella pagina che serve e pagina della domanda tolta — e **ne resta una**,
+quella sui titoli di Gloves of Glory 5 e 6, che si risolve quando i match-up saranno
+finalizzati.
 
 **Il server e' indietro:** ha ancora 79 pagine, di cui tre spurie, e aspetta il trasferimento.
 **L'utente decide quando**, e il pacchetto si rigenera immediatamente prima.
@@ -16,8 +16,8 @@ procedura di trasferimento, come si aggiorna la wiki, come lavora l'ingestione, 
 ## In corso
 - [ ] **S21 Ritrasferire IRP sul server.** Il locale e' cambiato molto: il pacchetto va
       rifatto. Toglie anche le tre pagine spurie `t-20260908*` nate da un mio sondaggio di
-      `/clip` in produzione. *Chiuso quando:* 86 pagine sul server, dimensioni identiche file
-      per file, 460 archi. **Aspetta il via libera dell'utente.**
+      `/clip` in produzione. *Chiuso quando:* 83 pagine sul server, dimensioni identiche file
+      per file, grafo identico. **Aspetta il via libera dell'utente.**
 
 ## Prossimi (in ordine)
 - [ ] **S9 Verifica della qualita' in italiano.** *E' il criterio 1 di chiusura di M0.*
@@ -56,6 +56,8 @@ procedura di trasferimento, come si aggiorna la wiki, come lavora l'ingestione, 
   12 ottobre 2026 va aggiornato subito. **Il sito ufficiale e' fermo a 10-0-0, 7 KO.**
 - **Due cose da sistemare sul sito della promotion:** il campo del titolo del main event di
   Gloves of Glory 4 e' vuoto, e i record del roster sono indietro.
+- **Gli ascolti TV non esistono e non esisteranno:** la RAI non fornisce i dati alla
+  promotion. Non e' una domanda aperta, e' un limite noto.
 - **`allowLanAccess` e' acceso** e l'app ascolta su `0.0.0.0`. Rischio basso, ma niente ha
   bisogno della LAN.
 - **`/data/progetto`**, cartella vuota dalla sessione #2, e' ancora sul volume.

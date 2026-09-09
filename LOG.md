@@ -60,7 +60,13 @@ mano** aggiungendo i rinvii dalle pagine che davvero le riguardano. Ora **nessun
 raggiungibile solo dall'indice**.
 Chiusa anche la domanda sul **Torneo Benvenuti**: il regolamento FPI dice che e' un **torneo
 nazionale della federazione riservato ai pro di terza serie**, non un'iniziativa IRP. Scritta
-. **86 pagine, quattro domande aperte.**
+. **83 pagine, UNA domanda aperta.** Chiuse anche le ultime tre con le risposte della
+promotion del 10 settembre: **Gloves of Glory 4 ha fatto circa 1.000 persone a palazzetto
+pieno** e una campagna social da **1,3 milioni** — da non confondere con l'1,2 milioni al
+**mese** di reach, perimetri diversi; **gli ascolti TV non esistono perche' la RAI non li
+fornisce**, quindi non e' un buco ma un limite; il marchio da esporre e' **CardTrader Zero**;
+E-Vent, De Zuani e BCC Veneta erano sponsor **di Gloves of Glory 4**. Confermato che
+GoG5 e GoG6 sono **entrambi nel 2027**.
 
 **Prossimo passo:** S21, il ritrasferimento sul server — **su via libera dell'utente**, col
 pacchetto rigenerato subito prima e i controlli rilanciati.
