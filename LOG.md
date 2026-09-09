@@ -31,8 +31,10 @@ Ripristino: i 7 rinvii ripresi dall'**archivio della sessione precedente**, che 
 **Le risposte dell'utente alle 9 domande sono in `STATUS.md`, task S25.** Due di quelle
 risposte **smentiscono cose che ho scritto io oggi in `purpose.md`**: il claim delle "10
 societa' FPI" e' **vero**, e gli sponsor principali sono **cinque**, non due. Vanno corrette
-per prime. C'e' anche un **conflitto di date** da chiarire con lui: dice che nel 2025 si e'
-Glory 3 a San Bonifacio (PalaFerroli) e Gloves of Glory 2 a Valeggio sul Mincio. GoG4 resta del 2026.
+per prime. Il presunto conflitto di date **e' rientrato**: nel 2025 ci sono stati **due**
+eventi — Gloves of Glory 3 a **San Bonifacio (PalaFerroli)** e Gloves of Glory 2 a
+**Valeggio sul Mincio**, entrambi in provincia di Verona. GoG4 resta del **18 aprile 2026**.
+Il PalaFerroli e' anche la sede del primo gala: **due eventi su quattro nello stesso posto**.
 
 **Prossimo passo:** S25.
 
