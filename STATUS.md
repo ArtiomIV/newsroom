@@ -79,7 +79,7 @@ lasciare acceso.
       principali sono **cinque**). Consuntivo dei quattro gala match per match, WBC
       Mediterraneo al posto del WBC International, Roma e Milano qualificate come eventi non
       IRP, Mediaset declassato a partner possibile, rotta balcanica dalle due interviste
-      pubbliche, EBU Silver riportato a possibilita'. **Sette domande chiuse, cinque restano.**
+      pubbliche, EBU Silver riportato a possibilita'. **Otto domande chiuse, quattro restano.**
 - [x] **S19 + S20 Regola anti-doppione su IRP, e domande chiuse davvero.**
 - [x] **S18 `/clip` deposita ma non riusa mai un nome file:** un agente remoto puo' solo
       aggiungere, mai correggere.
