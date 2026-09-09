@@ -1,5 +1,59 @@
 # LOG — registro delle azioni
 
+## 2026-09-10 — sessione #11: le nove risposte in wiki, e come lavora davvero l'ingestione
+**Fatto:** chiuso **S25**. Corretti per primi i due punti di `purpose.md` che dicevano il
+falso: il claim delle **10 societa' FPI e' vero** (confermato dalla promotion, non da un
+elenco federale), e gli **sponsor principali sono cinque**, non due.
+
+Scoperto che il sito della promotion ha un'**API pubblica** (`/cms/wp-json`, tipi `eventi`,
+`pugili`, `sponsor`) con la card di ogni gala **match per match**, vincitore e metodo. Da li'
+il consuntivo dei quattro eventi. Scritto un documento correttivo da 20 KB in `raw/sources/`
+e lasciato ingerire: **29 pagine toccate, 14 nuove**, fra cui i tre sponsor, gli avversari dei
+match titolati, il PalaFerroli, TAF e De Carolis, e la sintesi sulla cintura. Il modello ha
+aperto **da solo tre domande** sui tre punti che avevo marcato come da verificare.
+
+Poi a mano: chiuse **sette domande** portando la risposta nella pagina che serve, ristretta
+quella su GoG4 ai due numeri che mancano davvero (affluenza e ascolti), risolto un doppione,
+riscritto `index.md` in forma breve, scritte **due decisioni** in `wiki/decisions/`, che era
+vuota. **86 pagine, 81 nodi, 460 archi, zero isolati** (erano 66 e 315), tre controlli puliti.
+I tre controlli sono ora `scripts/check_wiki_integrity.mjs`, non piu' roba temporanea.
+
+**Rotto / imprevisto — tre cose, tutte informative.**
+1. **La wiki era a 75 pagine, non 76:** il Lint aveva cancellato `piattaforma-tv-per-evento`,
+   la pagina creata la sera prima spostandola fra cartelle, e sciolto l'ultimo rinvio. L'ho
+   fatta ricreare dall'ingestione, in `concepts/` fin dalla nascita.
+2. **Il Lint ragiona per percorso, non per slug — confermato con una misura.** Cancellata
+   `concepts/categoria-di-peso-morejon.md` mentre **lo stesso slug esisteva in `synthesis/`**,
+   e' partito **entro dieci secondi** e ha riscritto **19 file**, sciogliendo venti
+   collegamenti. Riparato ripristinando i file interi da un'istantanea presa due minuti prima:
+   **il ripristino tiene, non riscioglie.**
+3. **Ho stampato la chiave OpenRouter** in un grep su `app-state.json`, dove sta in chiaro.
+   E' nella trascrizione: **va ruotata.**
+
+**Deciso:**
+- **Le pagine si possono cancellare.** La procedura: **prima si tolgono tutti i rinvii** —
+  testo e `related`, `index.md` e `log.md` compresi — **poi si cancella**. Fatto cosi' sulle
+  sette domande, il Lint ha toccato **solo `index.md`**, che riscrive comunque lui.
+- **Non ci sono vettori orfani.** Cancellate otto pagine, nessuna riaffiora in ricerca nemmeno
+  interrogando col titolo esatto. Cade la cautela *"non cancellare a mano"*.
+- **L'istantanea si prende prima di ogni cancellazione**, non solo prima delle ingestioni.
+- **`STATUS.md` torna a essere lo stato:** il sapere operativo si sposta in
+  `docs/OPERATIVO_LLM_WIKI.md`. Erano 809 righe contro "una schermata" di `CLAUDE.md`.
+
+**Come lavora l'ingestione, letto dai processi mentre girava.** L'app **non tiene una sessione
+lunga: ne apre una usa e getta per ogni pagina**, `claude -p --output-format stream-json`
+lanciata da `cmd.exe`, **modello `claude-opus-4-7`** — non `claude-opus-5` come avevamo
+scritto. Delle 21 sessioni, sette erano **fusioni**, con un prompt esplicito: *"You are
+merging two versions of the same wiki page into one coherent document"*, entrambe le versioni
+per intero, e la regola di **tenere separate le affermazioni che confliggono** invece di
+sintetizzarle. `sources`, `tags`, `related` e `updated` **li riscrive l'app**, non il modello.
+**E' li' che si decide fra aggiornare e duplicare:** la regola in `purpose.md` non convince il
+modello a fondere, gli dice cosa fare dentro una fusione che parte comunque.
+Tempi su 20 KB: **9 minuti a generare, 6 a fondere**, in fila (`ingestConcurrency: 1`).
+
+**Prossimo passo:** S21, il ritrasferimento sul server — **su via libera dell'utente**, col
+pacchetto rigenerato subito prima e i controlli rilanciati.
+
 ## 2026-09-09 — sessione #10: le domande chiuse dall'utente, e il Lint che scollega
 **Fatto:** su IRP **zero segnalazioni** da risolvere (l'app le chiude da sola nelle ingestioni
 successive). Le domande **da 10 a 9**: chiusa `piattaforma-tv-per-evento`, che **non era una
