@@ -51,6 +51,17 @@ sintetizzarle. `sources`, `tags`, `related` e `updated` **li riscrive l'app**, n
 modello a fondere, gli dice cosa fare dentro una fusione che parte comunque.
 Tempi su 20 KB: **9 minuti a generare, 6 a fondere**, in fila (`ingestConcurrency: 1`).
 
+**Coda della sessione — il Lint aveva ragione, ma le sue soluzioni no.** Segnalava quattro
+pagine **raggiungibili solo dall'indice** (le due decisioni e le due domande sugli sponsor):
+il difetto era vero, perche' i collegamenti di  **non contano** per il calcolo
+degli orfani. Ma i suoi bottoni *Fix* proponevano di collegare fra loro pagine che non
+c'entrano — le due decisioni una con l'altra, le due domande una con l'altra. **Risolto a
+mano** aggiungendo i rinvii dalle pagine che davvero le riguardano. Ora **nessuna pagina e'
+raggiungibile solo dall'indice**.
+Chiusa anche la domanda sul **Torneo Benvenuti**: il regolamento FPI dice che e' un **torneo
+nazionale della federazione riservato ai pro di terza serie**, non un'iniziativa IRP. Scritta
+. **86 pagine, quattro domande aperte.**
+
 **Prossimo passo:** S21, il ritrasferimento sul server — **su via libera dell'utente**, col
 pacchetto rigenerato subito prima e i controlli rilanciati.
 

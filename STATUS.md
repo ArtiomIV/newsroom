@@ -3,8 +3,8 @@
 ## Dove siamo
 **La wiki IRP in locale e' completa e pulita: 86 pagine, 81 nodi, 460 archi, zero nodi
 isolati**, zero rinvii rotti, zero collegamenti con la cartella davanti, zero `related`
-malformati. Le nove risposte dell'utente sono dentro, **sette domande sono chiuse davvero** —
-risposta portata nella pagina che serve e pagina della domanda tolta — e ne restano cinque,
+malformati. Le nove risposte dell'utente sono dentro, **otto domande sono chiuse davvero** —
+risposta portata nella pagina che serve e pagina della domanda tolta — e ne restano quattro,
 tutte per la promotion.
 
 **Il server e' indietro:** ha ancora 79 pagine, di cui tre spurie, e aspetta il trasferimento.
