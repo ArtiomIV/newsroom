@@ -1,5 +1,41 @@
 # LOG — registro delle azioni
 
+## 2026-09-09 — sessione #10: le domande chiuse dall'utente, e il Lint che scollega
+**Fatto:** su IRP **zero segnalazioni** da risolvere (l'app le chiude da sola nelle ingestioni
+successive). Le domande **da 10 a 9**: chiusa `piattaforma-tv-per-evento`, che **non era una
+domanda** ma una regola stabile — la piattaforma si concorda evento per evento. Trasformata in
+concetto invece di cancellarla, perche' **la citavano 7 pagine**.
+Aggiunte a `purpose.md` le cinque affermazioni da non usare in pubblico e la **regola
+anti-doppione** (S19). Rinforzata in `schema.md` la sezione *Una cosa, una pagina*, che c'era
+ma in forma breve — la stessa forma che aveva prodotto il 77% di aderenza.
+Controlli d'integrita': **zero rinvii rotti, zero collegamenti con la cartella, zero `related`
+malformati**. Grafo da 309 a **315 archi**.
+
+**Rotto — e l'ha visto l'utente, non io.**
+Spostare una pagina fra cartelle **non e' sicuro**. Il Lint ha visto sparire il file da
+`queries/` e ha **sciolto i collegamenti** nelle 6 pagine che la citavano nel `related`, senza
+accorgersi che la stessa pagina esisteva in `concepts/`: **ragiona per percorso, non per slug.**
+Poi ha segnalato come *Orphan Page* la pagina che aveva appena isolato, proponendo di
+collegarla a `export-format-gloves-of-glory`, che non c'entra.
+**Il pacchetto che avevo gia' caricato sul volume era quindi danneggiato**, perche' il Lint
+aveva colpito prima che lo costruissi. **Salvato dal fatto che l'utente aveva detto di
+aspettare prima di trasferire.**
+Ripristino: i 7 rinvii ripresi dall'**archivio della sessione precedente**, che li conservava.
+
+**Deciso:**
+- **Le pagine non si spostano fra cartelle.** Se serve, dopo va ricontrollato chi le citava.
+- **I controlli d'integrita' si rilanciano subito prima di impacchettare**, non prima delle
+  modifiche: il Lint si muove da solo, anche dopo.
+- **Il pacchetto si rigenera immediatamente prima del trasferimento**, mai in anticipo.
+
+**Le risposte dell'utente alle 9 domande sono in `STATUS.md`, task S25.** Due di quelle
+risposte **smentiscono cose che ho scritto io oggi in `purpose.md`**: il claim delle "10
+societa' FPI" e' **vero**, e gli sponsor principali sono **cinque**, non due. Vanno corrette
+per prime. C'e' anche un **conflitto di date** da chiarire con lui: dice che nel 2025 si e'
+tenuta solo Gloves of Glory 4, ma in wiki GoG4 risulta del **18 aprile 2026**.
+
+**Prossimo passo:** S25.
+
 ## 2026-09-09 — sessione #9: **come si aggiorna la wiki**, misurato su un progetto nuovo
 **Fatto:** costruito un banco di prova vero. Il progetto **NewBoxe 2010** in locale aveva
 `purpose.md` e `schema.md` **vuoti, i modelli di serie**. Ci ho scritto le regole gia'

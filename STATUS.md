@@ -92,6 +92,78 @@ Tenuta come archivio: risponde bene e non da' fastidio.
 `https://openrouter.ai/api/v1/embeddings`, `text-embedding-3-small`, batchSize e
 concurrency a 1. Se cambia, l'indice trasferito non serve piu'.
 
+## S25 PROSSIMO TASK — le risposte dell'utente alle 9 domande (2026-09-09)
+
+**L'utente ha risposto. Va portato tutto in wiki e le domande vanno chiuse.** Qui sotto le
+risposte **come le ha date lui**, da non reinterpretare. Dove la sua risposta contraddice la
+wiki, l'ho segnalato: **si verifica, non si sceglie d'ufficio.**
+
+### 1. Le "10 societa' FPI" — CONFERMATO
+**"Si', e' assolutamente vero"**, e l'utente non capisce da dove sia nato il dubbio.
+**DA CORREGGERE SUBITO:** in `purpose.md` ho scritto il contrario — che il claim non e'
+confermato e non si usa in pubblico. **Quella riga e' sbagliata e va riscritta.**
+La domanda `irp-fra-le-10-societa-fpi-titoli-europei-mondiali` si chiude, annotando che la
+conferma viene **dalla promotion**, non da una fonte federale.
+
+### 2. Gloves of Glory 4 — Angelo ha VINTO, ed era WBC MEDITERRANEO
+- **Angelo ha vinto** e la cintura gli e' stata assegnata.
+- **Non era WBC International: era WBC Mediterraneo.** In wiki risulta l'altro: **correggere
+  ovunque compaia**, incluso il record e le pagine collegate.
+- Gli esiti degli altri match della card stanno su
+  **https://italianringsidepromotion.com/eventi/gloves-of-glory-4**
+
+### 3. Milano, Lorusso vs Santiago — NON era un evento IRP
+Era **un evento a se', organizzato da altri**; IRP ha dato una mano agli organizzatori, ed e'
+finito nella presentazione **per conto di terzi**.
+**Da scrivere come concetto:** esistono casi in cui IRP **co-organizza o aiuta altre societa'**
+a organizzare eventi e titoli, **piazzando anche i propri pugili**. E' un modello ricorrente,
+non un'eccezione, e cambia come si raccontano quegli eventi.
+
+### 4. EBU Silver di Squeo — non si fa, per ora
+**Non e' un match definito**: e' una possibilita' per Claudio Squeo, che probabilmente
+arrivera' piu' avanti. *L'utente lascia a noi la scelta:* cancellare la pagina e le sue
+relazioni, oppure tenerla. **Attenzione:** cancellarla fa sciogliere i collegamenti dal Lint.
+
+### 5. Il 2025 — una sola manifestazione, e c'e' un CONFLITTO DI DATE
+L'utente: **"nel 2025 si e' tenuta una manifestazione sola, la Gloves of Glory 4"**, con lo
+stesso link del punto 2.
+**Ma la wiki dice che GoG4 e' del 18 aprile 2026, a Padova.** O la data in wiki e' sbagliata,
+o e' un lapsus. **Va chiarito con lui prima di toccare le pagine**, perche' da quella data
+dipendono il calendario e i contenuti retrospettivi.
+Sul sito ci sono anche gli altri eventi: si possono guardare uno per uno, chiedendogli
+conferma evento per evento.
+
+### 6. Sponsor — tre nomi nuovi
+Oltre a [[cleor]] e [[4emme]], **principali**:
+- **Termoidraulica di Ader Cappellato**
+- **Aircorporate** — azienda importante di Verona
+- **CardTrader Zero**
+
+Gli altri sono **sponsor a evento**. L'utente autorizza a **informarsi su ogni azienda** per
+completare le schede. **DA CORREGGERE:** in `purpose.md` ho scritto che gli sponsor citabili
+sono solo due. Ora sono cinque.
+
+### 7. Mediaset e la serata di Roma — NON era IRP
+La serata era organizzata da **TAF, De Carolis e FPI** per i **110 anni della federazione**.
+Angelo era **fuori casa a combattere per un titolo**.
+Quindi **Mediaset non e' un partner ufficiale**: e' un partner *possibile*, come gli altri.
+**Il partner che c'e' sempre stato e' RAI Sport.**
+
+### 8. La rotta balcanica — due fonti pubbliche
+Angelo ne ha gia' parlato in pubblico, quindi il tema e' raccontabile. Da leggere e portare
+in wiki:
+- https://www.repubblica.it/dossier/sport/bordo-ring/2026/07/03/news/morejon_cuba_italia_rotta_balcanica_boxe_pesi_massimi-425448005/
+- https://www.ilfattoquotidiano.it/2023/10/20/lottare-per-combattere-da-cuba-allitalia-attraverso-la-rotta-balcanica-storia-del-terrible-il-pugile-angelo-morejon/7329044/
+
+### 9. Titoli GoG6 — resta aperta
+Si definiscono quando i match-up saranno finalizzati.
+
+**Ordine di lavoro:** prima le due correzioni a `purpose.md` (punti 1 e 6), che oggi dicono
+il falso; poi il conflitto di date del punto 5, da chiarire con l'utente; poi il resto.
+**Ricordare:** il pacchetto caricato sul volume e' **da rifare** prima del trasferimento, e i
+tre controlli d'integrita' vanno rilanciati subito prima di impacchettare, perche' il Lint si
+muove da solo.
+
 ## Da chiudere subito — buchi aperti la notte del 2026-09-09
 
 - [ ] **S17 Ripulire NB dai dati inventati durante il test.** Il documento correttivo
